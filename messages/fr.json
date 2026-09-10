@@ -1001,6 +1001,7 @@
     "emptyDiagText": "Les opportunités s’ouvrent en fonction de la maturité de ton projet.",
     "emptyDiagCta": "Commencer mon diagnostic",
     "none": "Aucune opportunité pour le moment. Reviens bientôt — on en ajoute régulièrement.",
+    "loadError": "Impossible de charger les opportunités. Ce n’est pas qu’il n’y en a aucune : le chargement a échoué. Réessaie dans un instant.",
     "forYou": "Pour toi maintenant",
     "toUnlock": "À débloquer en renforçant ton projet",
     "card": {

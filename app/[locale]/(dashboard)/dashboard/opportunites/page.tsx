@@ -49,11 +49,25 @@ export default async function OpportunitesPage() {
 
 async function OpportunitiesList({ projectId }: { projectId: string }) {
   const t = await getTranslations("Opportunities");
-  let opportunities: Opportunity[] = [];
+
+  let opportunities: Opportunity[];
   try {
     opportunities = await getOpportunities(projectId);
   } catch (error) {
     if (!(error instanceof ApiError)) throw error;
+    // Un échec de chargement N'EST PAS une liste vide. Tant que les deux produisaient le
+    // même écran, un 403, un 500 ou une route absente étaient indiscernables d'une base
+    // sans opportunité — donc aucune panne n'était diagnosticable sur ce module, et aucune
+    // mesure d'usage interprétable : « personne ne s'en sert » et « c'est cassé » se
+    // ressemblaient trait pour trait.
+    console.error("opportunities_load_failed", { projectId, status: error.status });
+    return (
+      <Card>
+        <CardContent className="py-10 text-center text-sm text-muted-foreground">
+          {t("loadError")}
+        </CardContent>
+      </Card>
+    );
   }
 
   if (opportunities.length === 0) {

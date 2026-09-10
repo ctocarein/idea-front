@@ -1001,6 +1001,7 @@
     "emptyDiagText": "Opportunities open up based on your project's maturity.",
     "emptyDiagCta": "Start my diagnostic",
     "none": "No opportunities right now. Check back soon — we add them regularly.",
+    "loadError": "Couldn’t load opportunities. It’s not that there are none: the request failed. Try again in a moment.",
     "forYou": "For you now",
     "toUnlock": "To unlock by strengthening your project",
     "card": {
