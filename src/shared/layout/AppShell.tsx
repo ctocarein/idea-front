@@ -1,15 +1,18 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import {
   Activity,
+  Calculator,
   ClipboardList,
   Compass,
   FolderKanban,
   Presentation,
+  RefreshCw,
   GraduationCap,
+  Hexagon,
+  House,
   Inbox,
   LayoutDashboard,
   LogOut,
@@ -52,6 +55,12 @@ export const NAV_ICONS = {
   profile: UserCircle,
   requests: Inbox,
   share: Share2,
+  // Espace d'action V2 (barre d'onglets du parcours)
+  week: House,
+  cycle: RefreshCw,
+  customers: Users,
+  rehearse: Calculator,
+  radar: Hexagon,
 } satisfies Record<string, LucideIcon>;
 
 export type NavIcon = keyof typeof NAV_ICONS;
@@ -71,6 +80,11 @@ export interface AppShellProps {
   user: { name: string; roleLabel: string };
   /** Server action de déconnexion (passée par le layout serveur). */
   signOutAction: () => void | Promise<void>;
+  /**
+   * Écrans du parcours : ils portent leur propre en-tête (pas de barre haute mobile)
+   * et leurs propres marges. La déconnexion reste dans la barre latérale et sur le profil.
+   */
+  bare?: boolean;
   children: React.ReactNode;
 }
 
@@ -94,6 +108,7 @@ export function AppShell({
   nav,
   user,
   signOutAction,
+  bare = false,
   children,
 }: AppShellProps) {
   const t = useTranslations("Nav");
@@ -162,7 +177,12 @@ export function AppShell({
       {/* Colonne contenu */}
       <div className="flex flex-1 flex-col">
         {/* Topbar — mobile */}
-        <header className="flex h-14 items-center justify-between bg-sidebar px-4 text-sidebar-foreground lg:hidden">
+        <header
+          className={cn(
+            "flex h-14 items-center justify-between bg-sidebar px-4 text-sidebar-foreground lg:hidden",
+            bare && "hidden",
+          )}
+        >
           <Link href="/" className="font-display text-base font-extrabold">
             Ideaxion
           </Link>
@@ -182,7 +202,13 @@ export function AppShell({
 
         <main
           id="main-content"
-          className="flex-1 px-5 py-6 pb-24 lg:px-8 lg:py-8 lg:pb-8"
+          className={cn(
+            "flex-1",
+            // En mode `bare`, les pieds d'écran collants se posent au-dessus de la nav basse.
+            bare
+              ? "flex flex-col pb-16 [--screen-footer-offset:4rem] lg:pb-0 lg:[--screen-footer-offset:0px]"
+              : "px-5 py-6 pb-24 lg:px-8 lg:py-8 lg:pb-8",
+          )}
         >
           {children}
         </main>
@@ -199,7 +225,7 @@ export function AppShell({
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
                   "flex min-h-14 flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-medium transition-colors",
-                  isActive ? "text-coral-strong" : "text-muted-foreground",
+                  isActive ? "text-coral-ink" : "text-muted-foreground",
                 )}
               >
                 <Icon className="size-5" />

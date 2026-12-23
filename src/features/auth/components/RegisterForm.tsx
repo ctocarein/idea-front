@@ -7,8 +7,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations, useLocale } from "next-intl";
 
 import { Button, Checkbox, Field, Input, toast } from "@/shared/ui";
-import { routes } from "@/shared/config/routes";
-import { loadPendingDiagnostic } from "@/features/diagnostics";
 import { registerSchema, type RegisterInput } from "../schemas/auth.schema";
 import { registerFounder } from "../api/actions";
 
@@ -36,10 +34,7 @@ export function RegisterForm() {
         toast.error(res.message);
         return;
       }
-      // Un diagnostic anonyme attend d'être rattaché → on file droit à la relecture : le wizard
-      // organise le récit (l'IA) à son ouverture, le porteur relit puis lance son bilan. Le
-      // dashboard n'est plus une étape intermédiaire, c'est la destination finale. Sinon, onboarding.
-      router.push(loadPendingDiagnostic() ? routes.ajuster : res.redirectTo);
+      router.push(res.redirectTo);
     });
   }
 

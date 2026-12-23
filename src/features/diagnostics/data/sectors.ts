@@ -9,7 +9,7 @@
  * Pourquoi un vocabulaire fermé plutôt qu'un champ libre : sans clés communes, aucun
  * regroupement n'est possible, donc aucune comparaison d'un projet à une population.
  * Le porteur ne SAISIT plus son secteur — il **confirme** celui que l'extraction a déduit
- * de son récit (`SectorConfirm`).
+ * de son récit (étape « Comprendre » du parcours V2).
  *
  * Les libellés restent ici et non dans `messages/*.json` : ils doivent correspondre
  * exactement à ceux du backend (le même texte part dans le prompt de classement).

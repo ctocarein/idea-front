@@ -5,6 +5,7 @@ export type { Grid, GridAxis, GridPillar, GridSummary } from "./api";
 export { activateGrid, type ActivateGridResult } from "./actions";
 export { GridVersions } from "./components/GridVersions";
 export { RadarChart, type RadarChartProps } from "./components/RadarChart";
+export { LayeredRadar, type LayeredRadarProps } from "./components/LayeredRadar";
 export {
   RadarScoreForm,
   type RadarScoreSubmission,

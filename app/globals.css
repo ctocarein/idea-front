@@ -81,6 +81,27 @@
   --sidebar-border: rgba(255, 255, 255, 0.1);
   --sidebar-ring: var(--coral);
 
+  /* — Parcours V2 : texte de marque lisible sur fond clair (AA) et lavis —
+     Le corail, l'or et le teal purs ne passent pas en petit texte sur fond clair :
+     ces variantes foncées portent les libellés, les lavis portent les encarts. */
+  --coral-ink: #b23c17;
+  --coral-deep: #8f2f10;
+  --teal-ink: #0b7a6e;
+  --teal-deep: #0b5f56;
+  --gold-ink: #8a5a00;
+  --gold-deep: #6b4a00;
+  --ink-2: #4a4466; /* texte secondaire appuyé (plus foncé que --muted-ink) */
+  --coral-tint: #fcebd9;
+  --teal-tint: #e3f6f3;
+  --gold-tint: #fdf3dc;
+  --gold-line: #f4d78a;
+  --warm-tint: #fff3e8;
+  --lavender: #f0eef7;
+  --track: #dcd8e8; /* rails de progression, pastilles à venir */
+  --chat: #ebe8f2; /* fond des fils de messages */
+  --on-dark-muted: #d9d5e6; /* texte secondaire sur fond indigo */
+  --on-dark-faint: #b3aecb;
+
   /* — Ombres (teintées indigo, jamais noir pur) — */
   --shadow-card: 0 18px 40px -22px rgba(28, 22, 51, 0.45);
   --shadow-cta: 0 12px 26px -10px rgba(255, 122, 77, 0.55);
@@ -131,6 +152,22 @@
   --chart-3: var(--gold);
   --chart-4: #9d83ff;
   --chart-5: #ff7da6;
+
+  --coral-ink: #ff9a7a;
+  --coral-deep: #ffb59c;
+  --teal-ink: #5fd3c4;
+  --teal-deep: #7fe0d3;
+  --gold-ink: #f4c766;
+  --gold-deep: #f6d58a;
+  --ink-2: #cfcae0;
+  --coral-tint: #3d2a3a;
+  --teal-tint: #1f3a44;
+  --gold-tint: #3a3226;
+  --gold-line: #5a4a2a;
+  --warm-tint: #3a2f3f;
+  --lavender: #322a52;
+  --track: #3a3258;
+  --chat: #15101f;
 
   --sidebar: #15101f;
   --sidebar-foreground: #f7f6fb;
@@ -189,6 +226,23 @@
   --color-coral-strong: var(--coral-strong);
   --color-gold: var(--gold);
   --color-teal: var(--teal);
+  --color-coral-ink: var(--coral-ink);
+  --color-coral-deep: var(--coral-deep);
+  --color-teal-ink: var(--teal-ink);
+  --color-teal-deep: var(--teal-deep);
+  --color-gold-ink: var(--gold-ink);
+  --color-gold-deep: var(--gold-deep);
+  --color-ink-2: var(--ink-2);
+  --color-coral-tint: var(--coral-tint);
+  --color-teal-tint: var(--teal-tint);
+  --color-gold-tint: var(--gold-tint);
+  --color-gold-line: var(--gold-line);
+  --color-warm-tint: var(--warm-tint);
+  --color-lavender: var(--lavender);
+  --color-track: var(--track);
+  --color-chat: var(--chat);
+  --color-on-dark-muted: var(--on-dark-muted);
+  --color-on-dark-faint: var(--on-dark-faint);
 
   /* Typographie — Bricolage (display) + Inter (corps) via next/font */
   --font-sans: var(--font-inter);

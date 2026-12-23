@@ -52,6 +52,8 @@
     "mentors": "Mentors",
     "space": "Espace porteur",
     "role": "Porteur",
+    "project": "Mon projet",
+    "projectShort": "Projet",
     "signOut": "Se déconnecter"
   },
   "PublicHeader": {
@@ -1132,5 +1134,292 @@
     "label": "Langue",
     "fr": "Français",
     "en": "English"
+  },
+  "Parcours": {
+    "back": "Retour",
+    "why": "Pourquoi ?",
+    "track": { "adoption": "Adoption", "feasibility": "Faisabilité" },
+    "nav": {
+      "space": "Espace d'action",
+      "week": "Semaine",
+      "cycle": "Cycle",
+      "customers": "Clients",
+      "rehearse": "Répéter",
+      "radar": "Radar"
+    },
+    "titles": {
+      "understood": "Ton projet",
+      "startScore": "Ton score de départ",
+      "finding": "Ton diagnostic",
+      "unknowns": "Ce qu'on ne sait pas encore",
+      "firstTest": "Ton premier test",
+      "fiche": "Ta fiche",
+      "subscribe": "Abonnement",
+      "week": "Ma semaine",
+      "followUp": "Ton suivi",
+      "simulator": "Simulateur",
+      "objection": "Objection",
+      "objectionTips": "Ce qui marche",
+      "sprint": "Sprint",
+      "verdict": "Verdict",
+      "verdictNext": "La suite",
+      "customers": "Mes clients",
+      "cycle": "Mon cycle",
+      "radar": "Mon radar",
+      "certificate": "Mon certificat"
+    },
+    "understand": {
+      "chip": "Comprendre · {step} sur 4",
+      "steps": "Étape {current} sur {total}",
+      "next": "Suivant",
+      "dictation": {
+        "eyebrow": "Ton idée",
+        "title": "Raconte ton projet, comme à un ami.",
+        "start": "Parler",
+        "stop": "Arrêter",
+        "placeholder": "Ou écris ton projet ici…",
+        "transcriptLabel": "Ce que j'ai entendu (tu peux corriger)",
+        "unsupported": "La dictée n'est pas disponible sur ce navigateur : écris ton projet.",
+        "send": "Envoyer",
+        "privacy": "Audio jamais conservé"
+      },
+      "understood": {
+        "eyebrow": "Ton projet",
+        "title": "Voici ce que j'ai compris.",
+        "problem": "Le problème",
+        "audience": "Pour qui",
+        "solution": "Ta solution",
+        "confirm": "À confirmer : l'IA propose, tu décides",
+        "fix": "Je corrige",
+        "ok": "C'est bien ça"
+      },
+      "score": {
+        "eyebrow": "Ton score de départ",
+        "summary": "{words} sur tes mots. {proofs} sur tes preuves.",
+        "capped": "Plafonnés tant qu'il n'y a pas de preuve :",
+        "radarLabel": "Radar à 12 dimensions : {proofs} sur tes preuves, {words} sur tes mots.",
+        "next": "Voir mon diagnostic",
+        "whyTitle": "Pourquoi ce score ?"
+      },
+      "finding": {
+        "eyebrow": "Ton diagnostic",
+        "ladderLabel": "Échelle de preuve, du simple avis au paiement répété",
+        "youAreHere": "Tu es ici",
+        "required": "Exigé pour {stake}",
+        "whyTitle": "Pourquoi des preuves ?"
+      },
+      "levels": {
+        "1": "Avis",
+        "2": "Intention",
+        "3": "Comportement",
+        "4": "Engagement",
+        "5": "Paiement répété"
+      },
+      "unknowns": {
+        "eyebrow": "Ce qu'on ne sait pas encore",
+        "title": "Sur {total} questions, {count, plural, =0 {aucune n'est claire} =1 {une seule est claire} other {# sont claires}}.",
+        "urgent": "La plus urgente"
+      },
+      "questions": {
+        "first_adopter": "Premier adoptant",
+        "trigger": "Déclencheur",
+        "channel": "Canal",
+        "trust": "Confiance",
+        "friction": "Friction",
+        "loop": "Boucle"
+      },
+      "clarity": { "clear": "Clair", "partial": "À préciser", "unknown": "Inconnu" },
+      "firstTest": {
+        "eyebrow": "Ton premier test",
+        "title": "On commence par le pari le plus risqué.",
+        "risk": { "high": "Risque élevé", "medium": "Risque moyen" },
+        "then": "Ensuite, si besoin :",
+        "share": "Partager ma fiche",
+        "act": "Passer à l'action"
+      },
+      "fiche": {
+        "eyebrow": "Ta fiche",
+        "title": "Ton projet, bien expliqué, à envoyer.",
+        "whatsapp": "Envoyer sur WhatsApp",
+        "question": "Tout le monde pose la même question : qui paie ?",
+        "cta": "Passer à l'action",
+        "public": { "cta": "Évalue ton projet, toi aussi" }
+      }
+    },
+    "subscribe": {
+      "chip": "Espace d'action",
+      "eyebrow": "Abonnement",
+      "title": "Passe à l'action. On avance avec toi.",
+      "perks": {
+        "sprints": "Des sprints de 7 à 14 jours",
+        "reminders": "Des relances sur WhatsApp",
+        "proofs": "Des preuves vérifiées par un humain"
+      },
+      "period": "Durée de l'abonnement",
+      "week": "À la semaine",
+      "month": "Au mois",
+      "perWeek": "FCFA / semaine",
+      "perMonth": "FCFA / mois",
+      "cancel": "Résiliable à tout moment.",
+      "method": "Moyen de paiement",
+      "change": "Changer",
+      "others": "Aussi : {list}",
+      "pay": "Payer avec {method}"
+    },
+    "week": {
+      "hello": "Bonjour {name}",
+      "sprintDay": "Sprint {number} · jour {elapsed} sur {total}",
+      "sprintWeek": "Sprint {number} · semaine {elapsed} sur {total}",
+      "sprintDone": "Sprint {number} terminé",
+      "focus": "Cette semaine, une seule chose",
+      "verdictEyebrow": "Sprint terminé",
+      "verdictReady": "Ton verdict est prêt.",
+      "openSprint": "Ouvrir le sprint",
+      "openVerdict": "Lire mon verdict",
+      "reminders": "Mes relances",
+      "profile": "Mon profil",
+      "objection": "Objection n° {rank} {customers} : « {quote} »",
+      "rehearse": "Répéter 2 minutes"
+    },
+    "followUp": {
+      "title": "Ideaxion · ton suivi",
+      "subtitle": "Assistant WhatsApp",
+      "rehearse": "Répéter 2 minutes",
+      "openVerdict": "Lire mon verdict",
+      "addProof": "Ajouter la preuve",
+      "note": "Ces messages arrivent sur ton WhatsApp."
+    },
+    "sprint": {
+      "threshold": "Seuil fixé avant le test : {target}",
+      "reached": "atteint",
+      "seeVerdict": "Voir le verdict",
+      "close": "Clôturer le sprint",
+      "proofs": "Mes preuves · {count}",
+      "proofsTitle": "Mes preuves",
+      "add": "Ajouter une preuve",
+      "addTitle": "Ajouter une preuve",
+      "addHint": "Un reçu, une photo ou un message : sans preuve, ça reste une parole.",
+      "choose": "Choisir un fichier",
+      "note": "Une note (facultatif)",
+      "send": "Envoyer la preuve",
+      "addedToast": "Preuve envoyée. Un humain la vérifiera."
+    },
+    "verdict": {
+      "chip": "Verdict · sprint {number}",
+      "confirmed": "Hypothèse confirmée",
+      "infirmed": "Hypothèse infirmée",
+      "threshold": "seuil : {target}",
+      "cashed": "encaissés, reçus à l'appui",
+      "level": "Niveau {level} sur 5 : {name}",
+      "lossAvoided": "Perte évitée",
+      "whatChanges": "Ce que ça change",
+      "seeOptions": "Voir tes options",
+      "changesEyebrow": "Ce que ça change",
+      "changesTitle": "Ton score monte avec tes preuves.",
+      "score": "Score",
+      "nextHypothesis": "Prochaine hypothèse",
+      "myCustomers": "Mes clients",
+      "openNext": "Ouvrir le sprint {number}",
+      "pivotChip": "Pivot proposé",
+      "optionsEyebrow": "Tes options · {unit}",
+      "recommended": "Recommandé",
+      "myCycle": "Mon cycle"
+    },
+    "rehearse": {
+      "simChip": "Répéter · simulateur",
+      "objectionChip": "Répéter · objections",
+      "sim": {
+        "eyebrow": "Simulateur",
+        "title": "Ta marge par bande.",
+        "feed": "Hausse de l'aliment",
+        "feedKg": "{price} FCFA le kg",
+        "price": "Prix de vente du poulet (FCFA)",
+        "mortality": "Mortalité",
+        "marginLabel": "Marge par bande",
+        "lossLabel": "Perte par bande",
+        "year": "Sur un an, {batches} bandes",
+        "lossFeed": "Une hausse de {hike} % de l'aliment efface ta marge.",
+        "loss": "Chaque bande perd de l'argent.",
+        "thin": "Marge mince : {pct} % de tes recettes.",
+        "ok": "Ta marge tient. Vérifie le prix de l'aliment, par écrit.",
+        "costs": "Voir le détail des coûts",
+        "costsTitle": "Le détail, par bande",
+        "revenue": "Recettes : {sold} poulets à {price} FCFA",
+        "test": "Tester sans construire",
+        "objections": "Répéter les objections"
+      },
+      "objection": {
+        "eyebrow": "Objection n° {rank} {customers} · {theme}",
+        "yourAnswer": "Ta réponse",
+        "placeholder": "Écris ce que tu lui répondrais…",
+        "retry": "Réessayer",
+        "cancel": "Revoir ma réponse",
+        "whatWorks": "Voir ce qui marche",
+        "compare": "Comparer"
+      },
+      "tips": {
+        "eyebrow": "Ce qui marche souvent",
+        "note": "Répéter n'est pas prouver. Ce qui compte, c'est ce que {customer} fait.",
+        "field": "Aller sur le terrain"
+      }
+    },
+    "customers": {
+      "title": "Mes clients",
+      "rebought": "{count, plural, =0 {ont racheté} =1 {a racheté} other {ont racheté}}",
+      "referrals": "{count, plural, =0 {recommandé} =1 {recommandé} other {recommandés}}",
+      "gridCaption": "Achats de chaque client, semaine par semaine",
+      "everyWeek": "Chaque semaine",
+      "week": "S{n}",
+      "empty": "Tes clients apparaîtront ici dès le premier achat.",
+      "cell": {
+        "ok": "a acheté",
+        "first": "premier achat",
+        "none": "n'a pas acheté",
+        "empty": "à venir"
+      },
+      "add": {
+        "cta": "Ajouter un événement",
+        "title": "Ajouter un événement",
+        "who": "Quel client ?",
+        "newCustomer": "+ Nouveau",
+        "what": "Ce qui s'est passé",
+        "kinds": { "purchase": "Achat", "refusal": "Refus", "referral": "Recommandation" },
+        "send": "Enregistrer",
+        "toast": "Événement enregistré."
+      }
+    },
+    "cycle": {
+      "title": "Mon cycle",
+      "trackLabel": "Piste du cycle",
+      "state": { "proven": "Prouvé", "certified": "Certifié", "now": "En cours", "infirmed": "Infirmée" }
+    },
+    "radar": {
+      "eyebrow": "Mon radar",
+      "summary": "{words} sur tes mots",
+      "summaryWithStart": "{words} sur tes mots · {start} au départ",
+      "radarLabel": "Radar à 12 dimensions : {score} avec tes preuves, {words} sur tes mots.",
+      "legend": { "proofs": "Avec preuves", "words": "Sur tes mots", "start": "Au départ" },
+      "cap": "{code} {label} : plafond {cap}",
+      "certificate": "Mon certificat",
+      "liftCap": "Lever le plafond {code}",
+      "liftSprint": "Lever les plafonds"
+    },
+    "certificate": {
+      "chip": "Mon certificat",
+      "eyebrow": "Preuve d'adoption certifiée",
+      "seal": "Niveau de preuve {level} sur 5",
+      "outOf": "sur 5",
+      "signed": "Signé par <strong>{who}</strong><br></br>le {date} · score {score}",
+      "views": "{count, plural, =0 {Pas encore vu cette semaine} =1 {Vu 1 fois cette semaine} other {Vu # fois cette semaine}}",
+      "share": "Partager",
+      "bank": "Envoyer à ma banque",
+      "shareText": "{title} : preuve d'adoption certifiée, niveau {level} sur 5.",
+      "bankText": "Bonjour, voici la preuve d'adoption certifiée de mon projet {title}.",
+      "copied": "Lien copié.",
+      "copyFailed": "Impossible de copier le lien.",
+      "lockedTitle": "Pas encore de certificat.",
+      "lockedText": "Il arrive dès qu'une étape de ton cycle est prouvée, puis vérifiée par un humain.",
+      "lockedCta": "Retour au terrain"
+    }
   }
 }

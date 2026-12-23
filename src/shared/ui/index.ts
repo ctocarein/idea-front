@@ -34,6 +34,34 @@ export { ThemeToggle } from "./ThemeToggle";
 export { Logo } from "./Logo";
 export { toast } from "./toast";
 
+// Écrans du parcours (une chose à la fois)
+export {
+  Screen,
+  ScreenHeader,
+  type ScreenHeaderProps,
+  StepDots,
+  ScreenBody,
+  ScreenFooter,
+  FooterLink,
+  Eyebrow,
+  ScreenTitle,
+  Lead,
+} from "./Screen";
+export {
+  Panel,
+  type PanelTone,
+  IconBadge,
+  type BadgeTone,
+  Stamp,
+  Tag,
+  TextLink,
+} from "./Panel";
+export { StatTile, type StatTone, StatRow, MeterTile, ProgressBar, ProofLadderBar } from "./StatTile";
+export { DayChip, ChatBubble } from "./Chat";
+export { Segmented } from "./Segmented";
+export { DetailsLink } from "./DetailsLink";
+export { NAMED_ICONS, type NamedIcon, NamedIconView } from "./icons";
+
 // Composés
 export { DataTable, type Column, type DataTableProps } from "./DataTable";
 export { Stepper, type StepperProps } from "./Stepper";

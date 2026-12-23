@@ -52,6 +52,8 @@
     "mentors": "Mentors",
     "space": "Founder space",
     "role": "Founder",
+    "project": "My project",
+    "projectShort": "Project",
     "signOut": "Log out"
   },
   "PublicHeader": {
@@ -1132,5 +1134,292 @@
     "label": "Language",
     "fr": "Français",
     "en": "English"
+  },
+  "Parcours": {
+    "back": "Back",
+    "why": "Why?",
+    "track": { "adoption": "Adoption", "feasibility": "Feasibility" },
+    "nav": {
+      "space": "Action space",
+      "week": "Week",
+      "cycle": "Cycle",
+      "customers": "Customers",
+      "rehearse": "Rehearse",
+      "radar": "Radar"
+    },
+    "titles": {
+      "understood": "Your project",
+      "startScore": "Your starting score",
+      "finding": "Your diagnosis",
+      "unknowns": "What we don't know yet",
+      "firstTest": "Your first test",
+      "fiche": "Your project sheet",
+      "subscribe": "Subscription",
+      "week": "My week",
+      "followUp": "Your follow-up",
+      "simulator": "Simulator",
+      "objection": "Objection",
+      "objectionTips": "What works",
+      "sprint": "Sprint",
+      "verdict": "Verdict",
+      "verdictNext": "What's next",
+      "customers": "My customers",
+      "cycle": "My cycle",
+      "radar": "My radar",
+      "certificate": "My certificate"
+    },
+    "understand": {
+      "chip": "Understand · {step} of 4",
+      "steps": "Step {current} of {total}",
+      "next": "Next",
+      "dictation": {
+        "eyebrow": "Your idea",
+        "title": "Tell me about your project, as you would a friend.",
+        "start": "Speak",
+        "stop": "Stop",
+        "placeholder": "Or type your project here…",
+        "transcriptLabel": "What I heard (you can correct it)",
+        "unsupported": "Dictation isn't available in this browser: type your project instead.",
+        "send": "Send",
+        "privacy": "Audio is never kept"
+      },
+      "understood": {
+        "eyebrow": "Your project",
+        "title": "Here's what I understood.",
+        "problem": "The problem",
+        "audience": "Who for",
+        "solution": "Your solution",
+        "confirm": "To confirm: the AI suggests, you decide",
+        "fix": "Let me fix it",
+        "ok": "That's right"
+      },
+      "score": {
+        "eyebrow": "Your starting score",
+        "summary": "{words} on your words. {proofs} on your proof.",
+        "capped": "Capped until there is proof:",
+        "radarLabel": "12-dimension radar: {proofs} on your proof, {words} on your words.",
+        "next": "See my diagnosis",
+        "whyTitle": "Why this score?"
+      },
+      "finding": {
+        "eyebrow": "Your diagnosis",
+        "ladderLabel": "Proof ladder, from a simple opinion to repeat payment",
+        "youAreHere": "You are here",
+        "required": "Required for {stake}",
+        "whyTitle": "Why proof?"
+      },
+      "levels": {
+        "1": "Opinion",
+        "2": "Intention",
+        "3": "Behaviour",
+        "4": "Commitment",
+        "5": "Repeat payment"
+      },
+      "unknowns": {
+        "eyebrow": "What we don't know yet",
+        "title": "Of {total} questions, {count, plural, =0 {none is clear} =1 {only one is clear} other {# are clear}}.",
+        "urgent": "The most urgent"
+      },
+      "questions": {
+        "first_adopter": "First adopter",
+        "trigger": "Trigger",
+        "channel": "Channel",
+        "trust": "Trust",
+        "friction": "Friction",
+        "loop": "Loop"
+      },
+      "clarity": { "clear": "Clear", "partial": "To clarify", "unknown": "Unknown" },
+      "firstTest": {
+        "eyebrow": "Your first test",
+        "title": "We start with the riskiest bet.",
+        "risk": { "high": "High risk", "medium": "Medium risk" },
+        "then": "Then, if needed:",
+        "share": "Share my sheet",
+        "act": "Take action"
+      },
+      "fiche": {
+        "eyebrow": "Your project sheet",
+        "title": "Your project, clearly explained, ready to send.",
+        "whatsapp": "Send on WhatsApp",
+        "question": "Everyone asks the same question: who pays?",
+        "cta": "Take action",
+        "public": { "cta": "Assess your own project" }
+      }
+    },
+    "subscribe": {
+      "chip": "Action space",
+      "eyebrow": "Subscription",
+      "title": "Take action. We move forward with you.",
+      "perks": {
+        "sprints": "Sprints of 7 to 14 days",
+        "reminders": "Reminders on WhatsApp",
+        "proofs": "Proof checked by a person"
+      },
+      "period": "Subscription length",
+      "week": "Weekly",
+      "month": "Monthly",
+      "perWeek": "FCFA / week",
+      "perMonth": "FCFA / month",
+      "cancel": "Cancel anytime.",
+      "method": "Payment method",
+      "change": "Change",
+      "others": "Also: {list}",
+      "pay": "Pay with {method}"
+    },
+    "week": {
+      "hello": "Hello {name}",
+      "sprintDay": "Sprint {number} · day {elapsed} of {total}",
+      "sprintWeek": "Sprint {number} · week {elapsed} of {total}",
+      "sprintDone": "Sprint {number} done",
+      "focus": "This week, one thing only",
+      "verdictEyebrow": "Sprint done",
+      "verdictReady": "Your verdict is ready.",
+      "openSprint": "Open the sprint",
+      "openVerdict": "Read my verdict",
+      "reminders": "My reminders",
+      "profile": "My profile",
+      "objection": "Objection no. {rank} from {customers}: “{quote}”",
+      "rehearse": "Rehearse for 2 minutes"
+    },
+    "followUp": {
+      "title": "Ideaxion · your follow-up",
+      "subtitle": "WhatsApp assistant",
+      "rehearse": "Rehearse for 2 minutes",
+      "openVerdict": "Read my verdict",
+      "addProof": "Add the proof",
+      "note": "These messages arrive on your WhatsApp."
+    },
+    "sprint": {
+      "threshold": "Threshold set before the test: {target}",
+      "reached": "reached",
+      "seeVerdict": "See the verdict",
+      "close": "Close the sprint",
+      "proofs": "My proof · {count}",
+      "proofsTitle": "My proof",
+      "add": "Add proof",
+      "addTitle": "Add proof",
+      "addHint": "A receipt, a photo or a message: without proof, it's only words.",
+      "choose": "Choose a file",
+      "note": "A note (optional)",
+      "send": "Send the proof",
+      "addedToast": "Proof sent. A person will check it."
+    },
+    "verdict": {
+      "chip": "Verdict · sprint {number}",
+      "confirmed": "Hypothesis confirmed",
+      "infirmed": "Hypothesis disproved",
+      "threshold": "threshold: {target}",
+      "cashed": "cashed, with receipts",
+      "level": "Level {level} of 5: {name}",
+      "lossAvoided": "Loss avoided",
+      "whatChanges": "What this changes",
+      "seeOptions": "See your options",
+      "changesEyebrow": "What this changes",
+      "changesTitle": "Your score rises with your proof.",
+      "score": "Score",
+      "nextHypothesis": "Next hypothesis",
+      "myCustomers": "My customers",
+      "openNext": "Open sprint {number}",
+      "pivotChip": "Suggested pivot",
+      "optionsEyebrow": "Your options · {unit}",
+      "recommended": "Recommended",
+      "myCycle": "My cycle"
+    },
+    "rehearse": {
+      "simChip": "Rehearse · simulator",
+      "objectionChip": "Rehearse · objections",
+      "sim": {
+        "eyebrow": "Simulator",
+        "title": "Your margin per batch.",
+        "feed": "Feed price increase",
+        "feedKg": "{price} FCFA per kg",
+        "price": "Selling price per chicken (FCFA)",
+        "mortality": "Mortality",
+        "marginLabel": "Margin per batch",
+        "lossLabel": "Loss per batch",
+        "year": "Over a year, {batches} batches",
+        "lossFeed": "A {hike}% rise in feed wipes out your margin.",
+        "loss": "Each batch loses money.",
+        "thin": "Thin margin: {pct}% of your revenue.",
+        "ok": "Your margin holds. Get the feed price in writing.",
+        "costs": "See the cost breakdown",
+        "costsTitle": "The breakdown, per batch",
+        "revenue": "Revenue: {sold} chickens at {price} FCFA",
+        "test": "Test without building",
+        "objections": "Rehearse objections"
+      },
+      "objection": {
+        "eyebrow": "Objection no. {rank} from {customers} · {theme}",
+        "yourAnswer": "Your answer",
+        "placeholder": "Write what you would reply…",
+        "retry": "Try again",
+        "cancel": "Back to my answer",
+        "whatWorks": "See what works",
+        "compare": "Compare"
+      },
+      "tips": {
+        "eyebrow": "What often works",
+        "note": "Rehearsing isn't proving. What counts is what {customer} does.",
+        "field": "Go to the field"
+      }
+    },
+    "customers": {
+      "title": "My customers",
+      "rebought": "{count, plural, =1 {bought again} other {bought again}}",
+      "referrals": "{count, plural, =1 {referral} other {referrals}}",
+      "gridCaption": "Each customer's purchases, week by week",
+      "everyWeek": "Each week",
+      "week": "W{n}",
+      "empty": "Your customers will appear here from the first purchase.",
+      "cell": {
+        "ok": "bought",
+        "first": "first purchase",
+        "none": "didn't buy",
+        "empty": "to come"
+      },
+      "add": {
+        "cta": "Add an event",
+        "title": "Add an event",
+        "who": "Which customer?",
+        "newCustomer": "+ New",
+        "what": "What happened",
+        "kinds": { "purchase": "Purchase", "refusal": "Refusal", "referral": "Referral" },
+        "send": "Save",
+        "toast": "Event saved."
+      }
+    },
+    "cycle": {
+      "title": "My cycle",
+      "trackLabel": "Cycle track",
+      "state": { "proven": "Proven", "certified": "Certified", "now": "In progress", "infirmed": "Disproved" }
+    },
+    "radar": {
+      "eyebrow": "My radar",
+      "summary": "{words} on your words",
+      "summaryWithStart": "{words} on your words · {start} at the start",
+      "radarLabel": "12-dimension radar: {score} with your proof, {words} on your words.",
+      "legend": { "proofs": "With proof", "words": "On your words", "start": "At the start" },
+      "cap": "{code} {label}: capped at {cap}",
+      "certificate": "My certificate",
+      "liftCap": "Lift the {code} cap",
+      "liftSprint": "Lift the caps"
+    },
+    "certificate": {
+      "chip": "My certificate",
+      "eyebrow": "Certified proof of adoption",
+      "seal": "Proof level {level} of 5",
+      "outOf": "of 5",
+      "signed": "Signed by <strong>{who}</strong><br></br>on {date} · score {score}",
+      "views": "{count, plural, =0 {Not viewed yet this week} =1 {Viewed once this week} other {Viewed # times this week}}",
+      "share": "Share",
+      "bank": "Send to my bank",
+      "shareText": "{title}: certified proof of adoption, level {level} of 5.",
+      "bankText": "Hello, here is the certified proof of adoption for my project {title}.",
+      "copied": "Link copied.",
+      "copyFailed": "Couldn't copy the link.",
+      "lockedTitle": "No certificate yet.",
+      "lockedText": "It arrives as soon as a step of your cycle is proven, then checked by a person.",
+      "lockedCta": "Back to the field"
+    }
   }
 }

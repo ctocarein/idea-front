@@ -2,12 +2,8 @@
  * Routes centralisées (ARCHITECTURE_FRONTEND.md §3, §5).
  * Source unique des chemins — on ne code jamais une URL en dur dans un composant.
  */
-/**
- * Ancre de la fiche d'une dimension dans le bilan (`d4` → `dimension-d4`). Source unique :
- * la fiche la pose en `id`, les liens et les actions du bilan y renvoient.
- */
-export function dimensionAnchor(dimension: string): string {
-  return `dimension-${dimension}`;
+function projectBase(id: string): string {
+  return `/dashboard/projects/${id}`;
 }
 
 export const routes = {
@@ -31,16 +27,38 @@ export const routes = {
 
   // Espace porteur (dashboard)
   dashboard: "/dashboard",
-  /** Relecture des 12 dimensions — rend au porteur le projet que l'IA a rédigé. */
-  ajuster: "/dashboard/ajuster",
-  readiness: "/dashboard/readiness",
   opportunities: "/dashboard/opportunites",
-  project: (id: string) => `/dashboard/projects/${id}`,
-  bilan: (id: string) => `/dashboard/bilan/${id}`,
-  /** Fiche d'une dimension dans le bilan, là où le porteur apporte une précision. */
-  bilanDimension: (id: string, dimension: string) => `/dashboard/bilan/${id}#${dimensionAnchor(dimension)}`,
+  project: (id: string) => projectBase(id),
   profile: "/dashboard/profile",
   shares: "/dashboard/shares",
+
+  /**
+   * Parcours V2 d'un projet : Comprendre (gratuit), puis l'espace d'action (abonnement).
+   * Fiche publique partagée : `sharedFiche`.
+   */
+  parcours: {
+    understood: (id: string) => `${projectBase(id)}/comprendre/projet`,
+    startScore: (id: string) => `${projectBase(id)}/comprendre/score`,
+    finding: (id: string) => `${projectBase(id)}/comprendre/adoption`,
+    unknowns: (id: string) => `${projectBase(id)}/comprendre/inconnues`,
+    firstTest: (id: string) => `${projectBase(id)}/comprendre/premier-test`,
+    fiche: (id: string) => `${projectBase(id)}/comprendre/fiche`,
+    subscribe: (id: string) => `${projectBase(id)}/abonnement`,
+    week: (id: string) => `${projectBase(id)}/semaine`,
+    followUp: (id: string) => `${projectBase(id)}/suivi`,
+    simulator: (id: string) => `${projectBase(id)}/repeter`,
+    objection: (id: string, objectionId: string) => `${projectBase(id)}/repeter/objections/${objectionId}`,
+    objectionTips: (id: string, objectionId: string) =>
+      `${projectBase(id)}/repeter/objections/${objectionId}/conseils`,
+    sprint: (id: string, sprintId: string) => `${projectBase(id)}/sprints/${sprintId}`,
+    verdict: (id: string, sprintId: string) => `${projectBase(id)}/sprints/${sprintId}/verdict`,
+    verdictNext: (id: string, sprintId: string) => `${projectBase(id)}/sprints/${sprintId}/verdict/suite`,
+    customers: (id: string) => `${projectBase(id)}/clients`,
+    cycle: (id: string) => `${projectBase(id)}/cycle`,
+    radar: (id: string) => `${projectBase(id)}/radar`,
+    certificate: (id: string) => `${projectBase(id)}/certificat`,
+  },
+  sharedFiche: (token: string) => `/shared/${token}`,
 
   // Back-office admin
   admin: "/admin",

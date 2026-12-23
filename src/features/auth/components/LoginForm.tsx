@@ -7,8 +7,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 
 import { Button, Field, Input, toast } from "@/shared/ui";
-import { routes } from "@/shared/config/routes";
-import { loadPendingDiagnostic } from "@/features/diagnostics";
 import { loginSchema, type LoginInput } from "../schemas/auth.schema";
 import { login } from "../api/actions";
 
@@ -30,9 +28,8 @@ export function LoginForm() {
         toast.error(res.message);
         return;
       }
-      // Un diagnostic anonyme attend d'être rattaché → droit à la relecture (le wizard organise
-      // puis délivre le bilan). Sinon, la destination normale après connexion.
-      router.push(loadPendingDiagnostic() ? routes.ajuster : res.redirectTo);
+      // L'espace porteur s'ouvre sur l'écran du moment du projet (parcours V2).
+      router.push(res.redirectTo);
     });
   }
 
