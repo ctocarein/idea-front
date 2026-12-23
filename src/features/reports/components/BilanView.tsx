@@ -1,13 +1,11 @@
 import { useTranslations } from "next-intl";
-import { AlertTriangle, ArrowRight, CheckCircle2, Flag, GraduationCap, Sparkles, Users } from "lucide-react";
+import { AlertTriangle, ArrowRight, CheckCircle2, Flag, PenLine, Sparkles } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
-import { routes } from "@/shared/config/routes";
-import { features } from "@/shared/config/features";
+import { dimensionAnchor, routes } from "@/shared/config/routes";
 import { Badge, Button, Card, CardContent } from "@/shared/ui";
 import {
   AXES,
-  LEVERS,
   ComprehensionTable,
   RadarChart,
   TONE_TO_BADGE,
@@ -72,11 +70,9 @@ export function BilanView({
         (x, y) => x.score - y.score,
       )[0]
     : null;
-  const weakestLever = weakest ? LEVERS[weakest.key] : null;
-  const academyUrl =
-    weakestLever?.type === "academy"
-      ? routes.academyTopic(weakestLever.topic)
-      : routes.academy;
+  // Les fiches par dimension (radar explicable) ne s'affichent qu'avec un radar ET une
+  // évaluation : c'est la cible des liens « préciser », qui ne doivent jamais mener à vide.
+  const hasDimensionDetail = Boolean(radar && evaluation);
 
   return (
     <div className="space-y-8">
@@ -96,7 +92,7 @@ export function BilanView({
         ) : null}
       </div>
 
-      {/* Fil rouge — le point de rupture n°1 + les leviers (Academy, mentors, rapport) */}
+      {/* Fil rouge — le point de rupture n°1 + sa fiche à préciser et le rapport PDF */}
       {weakest ? (
         <Card className="border-coral-strong/30 bg-coral/5">
           <CardContent className="space-y-3 pt-6">
@@ -111,20 +107,16 @@ export function BilanView({
               {t("redThreadText")}
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
-              <Button asChild>
-                <Link href={academyUrl}>
-                  <GraduationCap className="size-5" />
-                  {t("strengthenWorkshop")}
-                </Link>
-              </Button>
-              {features.mentors && (
-                <Button asChild variant="outline">
-                  <Link href={routes.mentors}>
-                    <Users className="size-5" />
-                    {t("mentors")}
-                  </Link>
+              {/* Le Workshop et le mentorat sont retirés (V2, lot 0) : le fil rouge mène à la
+                  fiche de la dimension, plus bas, où le porteur apporte une précision. */}
+              {hasDimensionDetail ? (
+                <Button asChild>
+                  <a href={`#${dimensionAnchor(weakest.key)}`}>
+                    <PenLine className="size-5" />
+                    {t("strengthenDimension")}
+                  </a>
                 </Button>
-              )}
+              ) : null}
               <BilanPdfButton reportId={report.id} />
             </div>
           </CardContent>
@@ -227,7 +219,11 @@ export function BilanView({
 
       {/* Prochaines actions — déterministes (dérivées des axes faibles), avant les
           recommandations rédigées par l'IA : c'est ce qui se fait, pas ce qui se lit. */}
-      <NextActions reportId={report.id} actions={report.next_actions ?? []} />
+      <NextActions
+        reportId={report.id}
+        actions={report.next_actions ?? []}
+        hasDimensionDetail={hasDimensionDetail}
+      />
 
       {/* Recommandations */}
       {recommendations.length > 0 ? (
@@ -260,9 +256,6 @@ export function BilanView({
             {t("goToSpace")}
             <ArrowRight className="size-5" />
           </Link>
-        </Button>
-        <Button asChild variant="outline">
-          <Link href={routes.academy}>{t("workWithWorkshop")}</Link>
         </Button>
       </div>
     </div>

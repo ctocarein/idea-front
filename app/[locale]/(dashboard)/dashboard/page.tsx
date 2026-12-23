@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { ArrowRight, Compass, GraduationCap, Palette, Plus } from "lucide-react";
+import { ArrowRight, Compass, PenLine, Plus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { routes } from "@/shared/config/routes";
-import { features } from "@/shared/config/features";
 import { Link } from "@/i18n/navigation";
 import { getSession } from "@/shared/auth/server";
 import { ApiError, apiFetch } from "@/shared/api/client";
@@ -167,26 +166,20 @@ export default async function DashboardPage() {
             <ComprehensionTable score={radar} />
           </section>
 
-          {/* Prochaines étapes — connecte la boussole au parcours (Workshop → Orbit).
-              Le Studio n'y figure que si le flag le rouvre : c'est l'aval du parcours,
-              hors du moment validé (v3.1 §3), et une carte de plus dilue l'action unique. */}
+          {/* Prochaines étapes — connecte la boussole à ce que le porteur peut faire
+              aujourd'hui. Le Workshop et le Studio sont retirés (V2, lot 0) : la première
+              carte renvoie au bilan, où chaque dimension accepte une précision du porteur. */}
           <section className="space-y-3">
             <h2 className="font-display text-lg font-bold tracking-tight">{t("nextTitle")}</h2>
-            <div className={features.studio ? "grid gap-4 sm:grid-cols-3" : "grid gap-4 sm:grid-cols-2"}>
-              <NextCard
-                icon={GraduationCap}
-                href={routes.academy}
-                title={t("next.workshopTitle")}
-                text={t("next.workshopText")}
-              />
-              {features.studio && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {latestReady ? (
                 <NextCard
-                  icon={Palette}
-                  href={routes.studio}
-                  title={t("next.studioTitle")}
-                  text={t("next.studioText")}
+                  icon={PenLine}
+                  href={routes.bilan(latestReady.id)}
+                  title={t("next.precisionTitle")}
+                  text={t("next.precisionText")}
                 />
-              )}
+              ) : null}
               <NextCard
                 icon={Compass}
                 href={routes.opportunities}

@@ -3,66 +3,62 @@
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowRight, FileUp, GraduationCap, Mic, Users } from "lucide-react";
+import { ArrowRight, FileUp, PenLine, Target } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import { Badge, Button, Card, CardContent } from "@/shared/ui";
-import { features } from "@/shared/config/features";
-import { routes } from "@/shared/config/routes";
+import { dimensionAnchor, routes } from "@/shared/config/routes";
 import type { components } from "@/shared/api/schema";
 
 import { startNextAction } from "../actions";
 
 type NextAction = components["schemas"]["NextAction"];
 
-const LEVER_ICON: Record<string, LucideIcon> = {
-  academy: GraduationCap,
-  pitchsim: Mic,
+/** Ce que le porteur peut réellement faire d'une action, une fois le levier résolu. */
+type EffectiveLever = "document" | "precision";
+
+const LEVER_ICON: Record<EffectiveLever, LucideIcon> = {
   document: FileUp,
-  mentor: Users,
+  precision: PenLine,
 };
 
 /**
- * Levier EFFECTIF, après repli. Le backend émet des *intents* (`lever_type` + `topic`), pas
- * des liens : c'est au front de les résoudre selon ce qui existe vraiment. Un levier dont le
- * module est démonté retombe sur le Workshop plutôt que d'offrir un lien mort.
+ * Levier EFFECTIF. Le backend émet des *intents* (`lever_type` + `topic`), pas des liens : c'est
+ * au front de les résoudre selon ce qui existe vraiment.
  *
- * Le type effectif pilote AUSSI le libellé et l'icône. Auparavant seule la destination
- * repliait : un levier `pitchsim` s'annonçait « Entraîne-toi », icône micro, et menait au
- * Workshop. Le porteur lisait une promesse que le clic ne tenait pas — exactement ce que le
- * démontage cherchait à éviter en supprimant les liens morts.
+ * `academy`, `pitchsim` et `mentor` pointent vers des modules retirés par la V2 (lot 0). En
+ * attendant leur re-routage vers les kits de test (lot 3), ils se résolvent en « précision » :
+ * la fiche de la dimension, plus bas dans ce bilan, où le porteur dit ce que l'IA n'a pas pu
+ * deviner. Sans cette fiche (évaluation indisponible), l'action reste affichée sans bouton :
+ * un objectif clair vaut mieux qu'un lien vers rien.
+ *
+ * Le levier effectif pilote AUSSI le libellé et l'icône : ce que le porteur lit est ce sur quoi
+ * il atterrit.
  */
-function effectiveLever(action: NextAction): string {
-  switch (action.lever_type) {
-    case "pitchsim":
-      return features.pitchSimulator ? "pitchsim" : "academy";
-    case "mentor":
-      return features.mentors ? "mentor" : "academy";
-    default:
-      return action.lever_type;
-  }
-}
-
-/** Où mène un levier, une fois son repli résolu. */
-function destinationFor(action: NextAction): string {
-  switch (effectiveLever(action)) {
-    case "pitchsim":
-      return routes.pitchSim;
-    case "mentor":
-      return routes.mentors;
-    case "document":
-      // Le gestionnaire de documents vit sur le tableau de bord (pas de route dédiée).
-      return routes.dashboard;
-    default:
-      return routes.academyTopic(action.topic ?? "");
-  }
+function effectiveLever(
+  action: Pick<NextAction, "lever_type">,
+  hasDimensionDetail: boolean,
+): EffectiveLever | null {
+  if (action.lever_type === "document") return "document";
+  return hasDimensionDetail ? "precision" : null;
 }
 
 /**
  * Prochaines actions du bilan — dérivées des dimensions faibles par le backend
  * (priorité = faiblesse × poids du secteur), donc actionnables par construction.
+ *
+ * `hasDimensionDetail` : le bilan affiche-t-il les fiches par dimension (radar explicable) ?
+ * C'est la cible des actions « précision ».
  */
-export function NextActions({ reportId, actions }: { reportId: string; actions: NextAction[] }) {
+export function NextActions({
+  reportId,
+  actions,
+  hasDimensionDetail,
+}: {
+  reportId: string;
+  actions: NextAction[];
+  hasDimensionDetail: boolean;
+}) {
   const t = useTranslations("Bilan.actions");
   const tRadar = useTranslations("Radar");
   const router = useRouter();
@@ -70,11 +66,19 @@ export function NextActions({ reportId, actions }: { reportId: string; actions: 
 
   if (actions.length === 0) return null;
 
-  function handleStart(action: NextAction) {
+  function handleStart(action: NextAction, lever: EffectiveLever) {
     startTransition(async () => {
-      // L'enregistrement du démarrage ne doit jamais retenir le porteur : on navigue quoi qu'il arrive.
+      // L'enregistrement du démarrage ne doit jamais retenir le porteur : on avance quoi qu'il arrive.
       await startNextAction(reportId, action.key);
-      router.push(destinationFor(action));
+      if (lever === "precision") {
+        // Même page : on amène la fiche de la dimension à l'écran plutôt que de naviguer.
+        window.document
+          .getElementById(dimensionAnchor(action.key))
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      // Le gestionnaire de documents vit sur le tableau de bord (pas de route dédiée).
+      router.push(routes.dashboard);
     });
   }
 
@@ -84,16 +88,14 @@ export function NextActions({ reportId, actions }: { reportId: string; actions: 
       <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
       <div className="space-y-2">
         {actions.map((action) => {
-          // Libellé, icône et destination suivent le MÊME levier effectif : ce que le
-          // porteur lit est ce sur quoi il atterrit.
-          const lever = effectiveLever(action);
-          const Icon = LEVER_ICON[lever] ?? GraduationCap;
+          const lever = effectiveLever(action, hasDimensionDetail);
+          const Icon = lever ? LEVER_ICON[lever] : Target;
           const dimension = tRadar.has(`${action.key}.label`)
             ? tRadar(`${action.key}.label`)
             : action.dimension;
-          const cta = t.has(`lever.${lever}`)
-            ? t(`lever.${lever}`, { dimension: dimension.toLowerCase() })
-            : action.label;
+          // Jamais `action.label` : le backend y écrit encore « Apprends : … », du nom d'un
+          // module retiré. Le libellé suit le levier effectif.
+          const cta = t(`lever.${lever ?? "goal"}`, { dimension: dimension.toLowerCase() });
 
           return (
             <Card key={action.key} className={action.primary ? "border-coral/40" : undefined}>
@@ -111,15 +113,17 @@ export function NextActions({ reportId, actions }: { reportId: string; actions: 
                     {t("score", { score: action.score })}
                   </p>
                 </div>
-                <Button
-                  size="sm"
-                  variant={action.primary ? "primary" : "outline"}
-                  onClick={() => handleStart(action)}
-                  disabled={isPending}
-                >
-                  {t("start")}
-                  <ArrowRight className="size-4" />
-                </Button>
+                {lever ? (
+                  <Button
+                    size="sm"
+                    variant={action.primary ? "primary" : "outline"}
+                    onClick={() => handleStart(action, lever)}
+                    disabled={isPending}
+                  >
+                    {t("start")}
+                    <ArrowRight className="size-4" />
+                  </Button>
+                ) : null}
               </CardContent>
             </Card>
           );

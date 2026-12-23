@@ -58,12 +58,13 @@ export function axesByKey(axes: readonly GridAxis[] | undefined): Record<string,
 /**
  * Le CTA d'une dimension est-il proposable ?
  *
- * Dix dimensions sur douze routent vers `academy` ou `pitchsim`, dont les modules sont
- * démontés. Tant que `SPEC_LEVIERS_V2` n'a pas re-routé ces leviers, seules `document` et
- * `mentor` portent un appel à l'action : les autres montrent l'écart au palier suivant,
- * sans bouton. Un objectif clair sans bouton vaut mieux qu'un bouton vers rien.
+ * Dix dimensions sur douze routent vers `academy` ou `pitchsim`, et la onzième vers
+ * `mentor` : trois modules retirés par la V2 (lot 0). Tant que les leviers ne sont pas
+ * re-routés vers les kits de test et les simulateurs (lot 3), seul `document` porte un appel
+ * à l'action : les autres montrent l'écart au palier suivant, sans bouton. Un objectif clair
+ * sans bouton vaut mieux qu'un bouton vers rien.
  */
-export const ACTIONABLE_LEVERS = ["document", "mentor"] as const;
+export const ACTIONABLE_LEVERS = ["document"] as const;
 
 export function isActionableLever(leverType: string | undefined | null): boolean {
   return ACTIONABLE_LEVERS.includes(leverType as (typeof ACTIONABLE_LEVERS)[number]);

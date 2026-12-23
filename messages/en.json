@@ -311,10 +311,8 @@
     "profileNudgeCta": "Complete →",
     "nextTitle": "What's next?",
     "next": {
-      "workshopTitle": "Strengthen your project",
-      "workshopText": "Work your weak axes, raise your score.",
-      "studioTitle": "Prepare your presentation",
-      "studioText": "Logo, pitch, deck in the Studio.",
+      "precisionTitle": "Refine your report",
+      "precisionText": "Dimension by dimension, add what the AI couldn't guess.",
       "opportunitiesTitle": "Find opportunities",
       "opportunitiesText": "Programs and contests for your maturity."
     },
@@ -515,16 +513,14 @@
     "view": {
       "redThreadLead": "Your red thread — start here",
       "redThreadText": "It's your #1 breaking point — strengthening it unlocks the rest of your radar.",
-      "strengthenWorkshop": "Strengthen in the Workshop",
-      "mentors": "Referring mentors",
+      "strengthenDimension": "Refine this dimension",
       "compass": "Your compass",
       "readiness": "Am I ready?",
       "comprehensionTitle": "Your understanding scorecard",
       "strengths": "Your strengths",
       "blindSpots": "Your blind spots",
       "nextSteps": "Your next steps",
-      "goToSpace": "Go to my space",
-      "workWithWorkshop": "Work with the Workshop"
+      "goToSpace": "Go to my space"
     },
     "actions": {
       "title": "Where to start",
@@ -533,10 +529,9 @@
       "score": "Currently {score}/10",
       "start": "Let's go",
       "lever": {
-        "academy": "Learn: {dimension}",
-        "pitchsim": "Practise: {dimension}",
-        "document": "Bring evidence: {dimension}",
-        "mentor": "Get support: {dimension}"
+        "precision": "Refine your report: {dimension}",
+        "goal": "To strengthen: {dimension}",
+        "document": "Bring evidence: {dimension}"
       }
     },
     "memory": {
@@ -585,8 +580,7 @@
       "needsReview": "This score is pending review: our analysis passes disagreed. It may still change.",
       "nextAnchor": "To reach {score}/10:",
       "lever": {
-        "document": "Bring evidence",
-        "mentor": "Get support"
+        "document": "Bring evidence"
       },
       "subtitle": "Behind the score: what the AI understood, how confident it is, and what's still missing.",
       "confidence": "Confidence {pct}%",
@@ -610,9 +604,7 @@
     "emptyText": "Your \"am I ready?\" read is built from your report.",
     "emptyCta": "Start my diagnostic",
     "remaining": "What's left",
-    "goWorkshop": "Go to the Workshop",
-    "practicePitch": "Practice your pitch",
-    "findMentor": "Find a mentor",
+    "addPrecision": "Refine in my report",
     "proTitle": "Go further, when you feel ready",
     "proText": "Real support from a mentor would take you to a certifiable level — and connect you to capital. No rush: it's your choice, based on your own assessment.",
     "interestDone": "Interest saved",

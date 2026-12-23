@@ -70,7 +70,8 @@ describe("leviers proposables", () => {
     // `academy` et `pitchsim` routent vers des modules démontés : un bouton y renverrait
     // vers rien. La dimension montre alors son écart, sans appel à l'action.
     expect(isActionableLever("document")).toBe(true);
-    expect(isActionableLever("mentor")).toBe(true);
+    // Mentorat retiré (V2, lot 0) : le levier reste dans la grille, mais ne mène plus nulle part.
+    expect(isActionableLever("mentor")).toBe(false);
     expect(isActionableLever("academy")).toBe(false);
     expect(isActionableLever("pitchsim")).toBe(false);
     expect(isActionableLever(undefined)).toBe(false);

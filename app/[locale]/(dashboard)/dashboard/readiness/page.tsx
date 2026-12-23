@@ -1,20 +1,18 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { useTranslations } from "next-intl";
-import { ArrowRight, ArrowUpRight, GraduationCap, Mic, type LucideIcon } from "lucide-react";
+import { ArrowRight, ArrowUpRight, PenLine } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import { routes } from "@/shared/config/routes";
-import { features } from "@/shared/config/features";
 import { Badge, Button, Card, CardContent } from "@/shared/ui";
 import {
   AXES,
-  LEVERS,
   RadarChart,
   TONE_TO_BADGE,
   maturityLevel,
-  type AxisKey,
   type MaturityLevel,
+  type RadarScore,
 } from "@/features/scoring";
 import { getMaturityLevels } from "@/features/scoring/api";
 import { getLatestRadar } from "@/features/reports/api";
@@ -23,31 +21,9 @@ import { ExpressInterest } from "./_interest";
 
 export const metadata: Metadata = { title: "Readiness" };
 
-/** Clé de libellé du CTA selon le type de levier (traduit au rendu). */
-type LeverLabelKey = "goWorkshop" | "practicePitch" | "findMentor";
-function leverCta(key: AxisKey): { href: string; labelKey: LeverLabelKey; icon: LucideIcon } {
-  const lever = LEVERS[key];
-  const workshop = { href: routes.academy, labelKey: "goWorkshop" as const, icon: GraduationCap };
-  switch (lever.type) {
-    case "academy":
-      return { href: routes.academyTopic(lever.topic), labelKey: "goWorkshop", icon: GraduationCap };
-    case "pitchsim":
-      // Simulateur repoussé en V2 → on renvoie vers le Workshop tant qu'il est masqué.
-      return features.pitchSimulator
-        ? { href: routes.pitchSim, labelKey: "practicePitch", icon: Mic }
-        : workshop;
-    case "mentor":
-      // Mentorat repoussé en V2 → fallback Workshop.
-      return features.mentors
-        ? { href: routes.mentors, labelKey: "findMentor", icon: ArrowUpRight }
-        : workshop;
-    default:
-      return workshop;
-  }
-}
-
 export default async function ReadinessPage() {
-  const score = await getLatestRadar();
+  const latest = await getLatestRadar();
+  const score = latest?.score ?? null;
   const t = await getTranslations("Readiness");
   // Chargés ici, dans le composant SERVEUR : `ReadinessContent` est synchrone (il utilise
   // `useTranslations`), il reçoit donc les paliers plutôt que d'aller les chercher.
@@ -60,8 +36,8 @@ export default async function ReadinessPage() {
         <p className="text-muted-foreground">{t("subtitle")}</p>
       </div>
 
-      {score ? (
-        <ReadinessContent score={score} maturityLevels={maturityLevels} />
+      {latest ? (
+        <ReadinessContent score={latest.score} reportId={latest.reportId} maturityLevels={maturityLevels} />
       ) : (
         <Card>
           <CardContent className="flex flex-wrap items-center justify-between gap-4 py-8">
@@ -84,9 +60,11 @@ export default async function ReadinessPage() {
 
 function ReadinessContent({
   score,
+  reportId,
   maturityLevels,
 }: {
-  score: NonNullable<Awaited<ReturnType<typeof getLatestRadar>>>;
+  score: RadarScore;
+  reportId: string;
   maturityLevels: readonly MaturityLevel[];
 }) {
   const t = useTranslations("Readiness");
@@ -129,9 +107,10 @@ function ReadinessContent({
       <section className="space-y-3">
         <h2 className="font-display text-lg font-bold tracking-tight">{t("remaining")}</h2>
         <div className="space-y-2">
+          {/* Le Workshop, le simulateur et le mentorat sont retirés (V2, lot 0) : chaque
+              dimension faible renvoie à sa fiche dans le bilan, où le porteur précise ce que
+              l'IA n'a pas pu deviner. */}
           {weak.map((axis) => {
-            const cta = leverCta(axis.key as AxisKey);
-            const Icon = cta.icon;
             return (
               <div
                 key={axis.key}
@@ -144,9 +123,9 @@ function ReadinessContent({
                   <p className="font-medium">{tRadar(`${axis.key}.label`)}</p>
                   <p className="text-sm text-muted-foreground">{t(`hints.${axis.key}`)}</p>
                   <Button asChild variant="outline" size="sm">
-                    <Link href={cta.href}>
-                      <Icon className="size-4" />
-                      {t(cta.labelKey)}
+                    <Link href={routes.bilanDimension(reportId, axis.key)}>
+                      <PenLine className="size-4" />
+                      {t("addPrecision")}
                     </Link>
                   </Button>
                 </div>

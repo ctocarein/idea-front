@@ -311,10 +311,8 @@
     "profileNudgeCta": "Compléter →",
     "nextTitle": "Et maintenant ?",
     "next": {
-      "workshopTitle": "Renforce ton projet",
-      "workshopText": "Bosse tes axes faibles, fais monter ton score.",
-      "studioTitle": "Prépare ta présentation",
-      "studioText": "Logo, pitch, deck au Studio.",
+      "precisionTitle": "Précise ton bilan",
+      "precisionText": "Dimension par dimension, dis ce que l’IA n’a pas pu deviner.",
       "opportunitiesTitle": "Trouve des opportunités",
       "opportunitiesText": "Programmes et concours pour ta maturité."
     },
@@ -515,16 +513,14 @@
     "view": {
       "redThreadLead": "Ton fil rouge — commence ici",
       "redThreadText": "C’est ton point de rupture n°1 — le renforcer débloque le reste de ton radar.",
-      "strengthenWorkshop": "Renforcer dans le Workshop",
-      "mentors": "Mentors référents",
+      "strengthenDimension": "Préciser cette dimension",
       "compass": "Ta boussole",
       "readiness": "Suis-je prêt ?",
       "comprehensionTitle": "Ton tableau de compréhension",
       "strengths": "Tes forces",
       "blindSpots": "Tes angles morts",
       "nextSteps": "Tes prochaines étapes",
-      "goToSpace": "Aller à mon espace",
-      "workWithWorkshop": "Travailler avec le Workshop"
+      "goToSpace": "Aller à mon espace"
     },
     "actions": {
       "title": "Par quoi commencer",
@@ -533,10 +529,9 @@
       "score": "Aujourd’hui à {score}/10",
       "start": "Je m’y mets",
       "lever": {
-        "academy": "Apprends : {dimension}",
-        "pitchsim": "Entraîne-toi : {dimension}",
-        "document": "Apporte des preuves : {dimension}",
-        "mentor": "Fais-toi accompagner : {dimension}"
+        "precision": "Précise ton bilan : {dimension}",
+        "goal": "À renforcer : {dimension}",
+        "document": "Apporte des preuves : {dimension}"
       }
     },
     "memory": {
@@ -585,8 +580,7 @@
       "needsReview": "Ce score est en attente de revue : nos passes d'analyse ne sont pas tombées d'accord. Il peut encore bouger.",
       "nextAnchor": "Pour atteindre {score}/10 :",
       "lever": {
-        "document": "Apporter une preuve",
-        "mentor": "Se faire accompagner"
+        "document": "Apporter une preuve"
       },
       "subtitle": "Derrière le score : ce que l'IA a compris, sa confiance, et ce qui reste à préciser.",
       "confidence": "Confiance {pct}%",
@@ -610,9 +604,7 @@
     "emptyText": "Ta lecture « suis-je prêt ? » se construit à partir de ton bilan.",
     "emptyCta": "Commencer mon diagnostic",
     "remaining": "Ce qu’il me reste",
-    "goWorkshop": "Aller au Workshop",
-    "practicePitch": "S’exercer au pitch",
-    "findMentor": "Trouver un mentor",
+    "addPrecision": "Préciser dans mon bilan",
     "proTitle": "Aller plus loin, quand tu le sens",
     "proText": "Un accompagnement réel par un mentor t’amènerait au niveau certifiable — et te relierait au capital. Rien ne presse : c’est ton choix, à partir de ton constat.",
     "interestDone": "Intérêt enregistré",

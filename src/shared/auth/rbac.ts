@@ -14,7 +14,10 @@ export function homePathFor(role: Role): string {
     case "admin":
       return routes.admin;
     case "mentor":
-      return routes.mentorHome;
+      // L'espace mentor est retiré (V2, lot 0) ; le mentor-certificateur retrouvera un espace
+      // au lot 3 (`/certif`). D'ici là, même repli que l'investisseur : l'accueil plutôt
+      // qu'un espace qui n'existe plus.
+      return routes.home;
     case "analyst":
       return routes.admin; // l'analyste est fondu dans l'admin au MVP
     case "investor":
@@ -30,7 +33,6 @@ export function homePathFor(role: Role): string {
 /** Le rôle a-t-il accès à un préfixe d'espace donné ? (miroir du proxy) */
 export const SPACE_ROLES: Record<string, Role[]> = {
   "/admin": ["admin", "analyst"],
-  "/mentor": ["mentor", "admin"],
   "/dashboard": ["founder", "admin"],
 };
 

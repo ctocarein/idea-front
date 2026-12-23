@@ -2,6 +2,14 @@
  * Routes centralisées (ARCHITECTURE_FRONTEND.md §3, §5).
  * Source unique des chemins — on ne code jamais une URL en dur dans un composant.
  */
+/**
+ * Ancre de la fiche d'une dimension dans le bilan (`d4` → `dimension-d4`). Source unique :
+ * la fiche la pose en `id`, les liens et les actions du bilan y renvoient.
+ */
+export function dimensionAnchor(dimension: string): string {
+  return `dimension-${dimension}`;
+}
+
 export const routes = {
   // Public
   home: "/",
@@ -25,29 +33,19 @@ export const routes = {
   dashboard: "/dashboard",
   /** Relecture des 12 dimensions — rend au porteur le projet que l'IA a rédigé. */
   ajuster: "/dashboard/ajuster",
-  academy: "/dashboard/academy",
-  academyTopic: (topic: string) => `/dashboard/academy?topic=${encodeURIComponent(topic)}`,
-  besoins: "/dashboard/besoins",
-  studio: "/dashboard/studio",
-  pitchEditor: "/dashboard/pitch",
-  pitchSim: "/dashboard/pitch-sim",
-  pitchSimSession: (id: string) => `/dashboard/pitch-sim/${id}`,
-  mentors: "/dashboard/mentors",
   readiness: "/dashboard/readiness",
   opportunities: "/dashboard/opportunites",
   project: (id: string) => `/dashboard/projects/${id}`,
   bilan: (id: string) => `/dashboard/bilan/${id}`,
+  /** Fiche d'une dimension dans le bilan, là où le porteur apporte une précision. */
+  bilanDimension: (id: string, dimension: string) => `/dashboard/bilan/${id}#${dimensionAnchor(dimension)}`,
   profile: "/dashboard/profile",
   shares: "/dashboard/shares",
-
-  // Espace mentor
-  mentorHome: "/mentor",
 
   // Back-office admin
   admin: "/admin",
   adminProjects: "/admin/projects",
   adminProject: (id: string) => `/admin/projects/${id}`,
-  adminMentors: "/admin/mentors",
   adminOpportunities: "/admin/opportunities",
   adminScoringGrid: "/admin/scoring-grid",
   adminAuditLogs: "/admin/audit-logs",

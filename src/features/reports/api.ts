@@ -45,8 +45,11 @@ const dateFmt = new Intl.DateTimeFormat("fr-FR", {
   year: "numeric",
 });
 
-/** Score Radar v2 du dernier bilan prêt du porteur, ou `null` (aucun diagnostic / réseau KO). */
-export async function getLatestRadar(): Promise<RadarScore | null> {
+/**
+ * Score Radar v2 du dernier bilan prêt du porteur, avec l'identifiant de ce bilan — pour
+ * renvoyer vers la fiche d'une dimension —, ou `null` (aucun diagnostic / réseau KO).
+ */
+export async function getLatestRadar(): Promise<{ reportId: string; score: RadarScore } | null> {
   let reports: ReportOut[] = [];
   try {
     reports = await getMyReports();
@@ -58,7 +61,9 @@ export async function getLatestRadar(): Promise<RadarScore | null> {
   if (!latestReady) return null;
   try {
     const detail = await getReportDetail(latestReady.id);
-    return detail.radar_score ? toRadarScore(detail.radar_score) : null;
+    return detail.radar_score
+      ? { reportId: latestReady.id, score: toRadarScore(detail.radar_score) }
+      : null;
   } catch (error) {
     if (!(error instanceof ApiError)) throw error;
     return null;

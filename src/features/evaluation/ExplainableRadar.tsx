@@ -4,7 +4,7 @@ import { AlertTriangle, ArrowRight, HelpCircle, Info, Quote, Target } from "luci
 import { Button, Card, CardContent } from "@/shared/ui";
 import { AddMemory } from "@/features/projects";
 import { Link } from "@/i18n/navigation";
-import { routes } from "@/shared/config/routes";
+import { dimensionAnchor, routes } from "@/shared/config/routes";
 import { PILLARS, axesByKey, isActionableLever, nextAnchor, reachedAnchor } from "@/features/scoring";
 import type { GridAxis } from "@/features/scoring/api";
 
@@ -165,7 +165,12 @@ function DimensionCard({
   const contradicted = contradictions.length > 0;
 
   return (
-    <Card className={contradicted ? "border-coral-strong/40" : undefined}>
+    // L'ancre est la cible des actions du bilan et de la page Readiness : c'est ici que le
+    // porteur apporte une précision. `scroll-mt` garde la fiche visible sous l'en-tête fixe.
+    <Card
+      id={dimensionAnchor(dim.dimension)}
+      className={contradicted ? "scroll-mt-24 border-coral-strong/40" : "scroll-mt-24"}
+    >
       <CardContent className="space-y-3 pt-4">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
@@ -214,7 +219,8 @@ function DimensionCard({
             </p>
             {actionable ? (
               <Button asChild size="sm" variant="outline" className="h-7 text-xs">
-                <Link href={leverType === "mentor" ? routes.mentors : routes.dashboard}>
+                {/* Seul `document` est actionnable : le gestionnaire vit sur le tableau de bord. */}
+                <Link href={routes.dashboard}>
                   {t(`lever.${leverType}`)}
                   <ArrowRight className="size-3.5" />
                 </Link>
