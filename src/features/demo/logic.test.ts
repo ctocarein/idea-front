@@ -6,6 +6,8 @@ import {
   isSprintId,
   momentAfterClosing,
   momentAfterOpening,
+  monthCoverage,
+  monthEnd,
   paymentMode,
   reached,
   scoreOf,
@@ -87,5 +89,42 @@ describe("histoire de démonstration (M. Yao)", () => {
     expect(paymentMode({ ...base, snapshot: YAO.moments.s2, sprintId: "s2", existing: "pending" })).toBeNull();
     expect(paymentMode({ ...base, snapshot: YAO.moments.s2, sprintId: "s2", existing: "validated" })).toBeNull();
     expect(paymentMode({ ...base, snapshot: YAO.moments.s2, sprintId: "s2", existing: "refused" })).toBe("resend");
+    // Inclus dans le mois : le sprint s'ouvre sans payer ; sinon on paie.
+    expect(paymentMode({ ...base, snapshot: YAO.moments.v2, sprintId: "s3", coverage: "covered" })).toBe("included");
+    expect(paymentMode({ ...base, snapshot: YAO.moments.v2, sprintId: "s3", coverage: "expired" })).toBe("open");
+    // Le mois n'ouvre pas un sprint en avance, et ne change rien au sprint 1 offert.
+    expect(paymentMode({ ...base, snapshot: YAO.moments.s2, sprintId: "s3", coverage: "covered" })).toBeNull();
+    expect(paymentMode({ ...base, snapshot: YAO.moments.c0, sprintId: "s1", coverage: "covered" })).toBeNull();
+  });
+
+  it("sait ce que le mois inclut : 3 projets, 4 sprints par projet, 30 jours", () => {
+    const offer = YAO.offer.month;
+    expect(offer).toEqual({ priceFcfa: 30_000, projects: 3, sprintsPerProject: 4, days: 30 });
+    const start = new Date("2026-12-24T10:00:00.000Z");
+    const periodEnd = monthEnd(start, offer);
+    expect(periodEnd).toBe("2027-01-23T10:00:00.000Z");
+    const now = new Date("2027-01-02T08:00:00.000Z");
+    const pass = (covers: { projectId: string; sprintId: "s1" | "s2" | "s3" }[], status = "validated" as const) => ({
+      status,
+      periodEnd,
+      covers,
+    });
+    const ctx = { projectId: "p1", now, offer };
+
+    expect(monthCoverage(null, ctx)).toBeNull();
+    expect(monthCoverage(pass([{ projectId: "p1", sprintId: "s2" }]), ctx)).toBe("covered");
+    // En vérification, le mois inclut déjà les sprints ; refusé, plus jusqu'à la nouvelle capture.
+    expect(monthCoverage({ ...pass([{ projectId: "p1", sprintId: "s2" }]), status: "pending" }, ctx)).toBe("covered");
+    expect(monthCoverage({ ...pass([{ projectId: "p1", sprintId: "s2" }]), status: "refused" }, ctx)).toBe("refused");
+    // Fini : on repaie au prochain sprint (celui en cours est allé jusqu'au verdict).
+    expect(monthCoverage(pass([]), { ...ctx, now: new Date(periodEnd) })).toBe("expired");
+    // 4 sprints par projet.
+    const four = (["s1", "s2", "s3", "s1"] as const).map((sprintId) => ({ projectId: "p1", sprintId }));
+    expect(monthCoverage(pass(four), ctx)).toBe("sprints_used");
+    expect(monthCoverage(pass(four.slice(0, 3)), ctx)).toBe("covered");
+    // 3 projets : un 4e n'entre pas, les 3 premiers continuent.
+    const three = ["p1", "p2", "p3"].map((projectId) => ({ projectId, sprintId: "s1" as const }));
+    expect(monthCoverage(pass(three), { ...ctx, projectId: "p4" })).toBe("projects_full");
+    expect(monthCoverage(pass(three), { ...ctx, projectId: "p3" })).toBe("covered");
   });
 });

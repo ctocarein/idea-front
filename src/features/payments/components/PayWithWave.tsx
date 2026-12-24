@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import { useFormStatus } from "react-dom";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { CircleAlert, Clock, ImageUp, QrCode } from "lucide-react";
+import { ArrowRight, CalendarCheck, CircleAlert, Clock, ImageUp, QrCode } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
 import {
@@ -11,15 +12,19 @@ import {
   Eyebrow,
   Field,
   Input,
+  MeterTile,
   Panel,
+  RadioGroup,
+  RadioItem,
   Screen,
   ScreenBody,
   ScreenFooter,
   ScreenHeader,
   ScreenTitle,
+  TextLink,
 } from "@/shared/ui";
-import type { PaymentMode, RefusalReason, SprintId } from "@/features/demo";
-import { submitSprintPayment, type PaymentFormState } from "../actions";
+import type { MonthCoverage, PaymentMode, PaymentPlan, RefusalReason, SprintId } from "@/features/demo";
+import { openIncludedSprint, submitSprintPayment, type PaymentFormState } from "../actions";
 import { CAPTURE_TYPES, checkCapture, normalizePhone, type CaptureError } from "../lib/proof";
 
 /** Compte marchand Wave d'Ideaxion ; `null` tant que l'équipe ne l'a pas renseigné. */
@@ -34,48 +39,169 @@ export interface PayWithWaveProps {
   projectId: string;
   sprintId: SprintId;
   sprintNumber: number;
-  /** Montant groupé par milliers (« 2 700 »), en FCFA. */
-  price: string;
-  /** `open` : payer pour ouvrir le sprint. `resend` : renvoyer une capture refusée. */
+  /** Montants groupés par milliers (« 2 700 »), en FCFA. */
+  prices: Record<PaymentPlan, string>;
+  /** Ce que couvre la formule au mois. */
+  month: { projects: number; sprintsPerProject: number; days: number };
+  /**
+   * `open` : payer pour ouvrir le sprint (au sprint ou au mois). `included` : le mois
+   * l'inclut, il s'ouvre sans payer. `resend` : renvoyer une capture refusée.
+   */
   mode: PaymentMode;
   then: "sprint" | "customers";
   backHref: string;
   merchant: WaveMerchant;
+  /** La formule du paiement refusé (`resend`) : la capture renvoyée la garde. */
+  plan?: PaymentPlan;
   refusedReason?: RefusalReason;
+  /** `included` : rang de ce sprint parmi ceux du projet dans le mois, et fin du mois (« 23/01 »). */
+  included?: { used: number; of: number; until: string };
+  /** `open` : un mois existe mais n'inclut pas ce sprint, et pourquoi. */
+  monthNotice?: { kind: Exclude<MonthCoverage, "covered">; date: string; resendHref?: string };
 }
 
+type Step = "plan" | "pay" | "proof";
+
 /**
- * 13 · Payer un sprint par Wave, sans API. Étape 1 : payer le QR marchand (ou, sur ce
- * téléphone, ouvrir Wave par le lien). Étape 2 : joindre la capture et le numéro qui
- * a payé. Le sprint s'ouvre à la soumission ; l'équipe vérifie sous 24 h.
+ * 13 · Ouvrir un sprint. S'il est inclus dans le mois, un seul bouton. Sinon, par Wave et
+ * sans API : 1. choisir le sprint ou le mois ; 2. payer le QR marchand (ou, sur ce
+ * téléphone, ouvrir Wave par le lien) ; 3. joindre la capture et le numéro qui a payé.
+ * Le sprint s'ouvre à la soumission ; l'équipe vérifie sous 24 h.
  */
 export function PayWithWave(props: PayWithWaveProps) {
-  const [step, setStep] = useState<"pay" | "proof">(props.mode === "resend" ? "proof" : "pay");
-  return step === "pay" ? (
-    <PayStep {...props} onPaid={() => setStep("proof")} />
-  ) : (
-    <ProofStep {...props} onBack={props.mode === "open" ? () => setStep("pay") : undefined} />
+  const [step, setStep] = useState<Step>(props.mode === "resend" ? "proof" : "plan");
+  const [plan, setPlan] = useState<PaymentPlan>(props.plan ?? "sprint");
+  if (props.mode === "included") return <IncludedStep {...props} />;
+  if (step === "plan") return <PlanStep {...props} plan={plan} onPlan={setPlan} onNext={() => setStep("pay")} />;
+  if (step === "pay") return <PayStep {...props} plan={plan} onBack={() => setStep("plan")} onPaid={() => setStep("proof")} />;
+  return <ProofStep {...props} plan={plan} onBack={props.mode === "open" ? () => setStep("pay") : undefined} />;
+}
+
+/** « Sprint 2 · 2 700 FCFA » ou « Mois · 30 000 FCFA ». */
+function useChip(plan: PaymentPlan, sprintNumber: number, prices: PayWithWaveProps["prices"]): string {
+  const t = useTranslations("Parcours");
+  return plan === "month"
+    ? t("pay.chipMonth", { price: prices.month })
+    : t("pay.chip", { number: sprintNumber, price: prices.sprint });
+}
+
+function PlanStep({
+  backHref,
+  sprintNumber,
+  prices,
+  month,
+  monthNotice,
+  plan,
+  onPlan,
+  onNext,
+}: PayWithWaveProps & { plan: PaymentPlan; onPlan: (plan: PaymentPlan) => void; onNext: () => void }) {
+  const t = useTranslations("Parcours");
+  const plans = [
+    { id: "sprint", detail: t("pay.plans.sprintDetail") },
+    {
+      id: "month",
+      detail: t("pay.plans.monthDetail", {
+        days: month.days,
+        projects: month.projects,
+        sprints: month.sprintsPerProject,
+      }),
+    },
+  ] as const;
+  return (
+    <Screen>
+      <ScreenHeader backHref={backHref} backLabel={t("back")} chip={t("pay.chipPlan", { number: sprintNumber })} />
+      <ScreenBody>
+        <Eyebrow>{t("pay.eyebrow")}</Eyebrow>
+        <ScreenTitle className="mt-2">{t("pay.planTitle", { number: sprintNumber })}</ScreenTitle>
+        {monthNotice ? <MonthNotice notice={monthNotice} month={month} /> : null}
+        <RadioGroup
+          aria-label={t("pay.planLabel")}
+          value={plan}
+          onValueChange={(value) => onPlan(value === "month" ? "month" : "sprint")}
+          className="mt-5"
+        >
+          {plans.map((option) => (
+            <label
+              key={option.id}
+              htmlFor={`plan-${option.id}`}
+              className={cn(
+                "flex cursor-pointer items-center gap-3 rounded-2xl border-2 bg-card px-4 py-3.5 transition-colors",
+                plan === option.id ? "border-coral-strong" : "border-border",
+              )}
+            >
+              <RadioItem id={`plan-${option.id}`} value={option.id} />
+              <span className="min-w-0 flex-1">
+                <span className="block text-base font-semibold">{t(`pay.plans.${option.id}`)}</span>
+                <span className="mt-0.5 block text-sm leading-snug text-ink-2">{option.detail}</span>
+              </span>
+              <span className="tabular whitespace-nowrap text-right">
+                <span className="font-display text-[20px] font-extrabold">{prices[option.id]}</span>
+                <span className="ml-1 text-xs font-semibold text-ink-2">FCFA</span>
+              </span>
+            </label>
+          ))}
+        </RadioGroup>
+      </ScreenBody>
+      <ScreenFooter>
+        <Button type="button" onClick={onNext} className="w-full">
+          {t("pay.continue")}
+        </Button>
+      </ScreenFooter>
+    </Screen>
+  );
+}
+
+/** Pourquoi le mois en cours n'inclut pas ce sprint. */
+function MonthNotice({
+  notice,
+  month,
+}: {
+  notice: NonNullable<PayWithWaveProps["monthNotice"]>;
+  month: PayWithWaveProps["month"];
+}) {
+  const t = useTranslations("Parcours");
+  const text = {
+    expired: t("pay.monthNotice.expired", { date: notice.date }),
+    refused: t("pay.monthNotice.refused"),
+    projects_full: t("pay.monthNotice.projects_full", { projects: month.projects }),
+    sprints_used: t("pay.monthNotice.sprints_used", { sprints: month.sprintsPerProject }),
+  }[notice.kind];
+  return (
+    <div
+      className={cn(
+        "mt-3 rounded-xl px-3.5 py-2.5",
+        notice.kind === "refused" ? "bg-coral-tint text-coral-deep" : "bg-gold-tint text-gold-ink",
+      )}
+    >
+      <p className="flex items-start gap-2 text-[15px] font-semibold">
+        <CalendarCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
+        {text}
+      </p>
+      {notice.resendHref ? (
+        <TextLink href={notice.resendHref} icon={<ArrowRight aria-hidden />} className="mt-1.5 ml-6">
+          {t("pay.resend")}
+        </TextLink>
+      ) : null}
+    </div>
   );
 }
 
 function PayStep({
-  backHref,
   sprintNumber,
-  price,
+  prices,
   merchant,
+  plan,
+  onBack,
   onPaid,
-}: PayWithWaveProps & { onPaid: () => void }) {
+}: PayWithWaveProps & { plan: PaymentPlan; onBack: () => void; onPaid: () => void }) {
   const t = useTranslations("Parcours");
+  const chip = useChip(plan, sprintNumber, prices);
   return (
     <Screen>
-      <ScreenHeader
-        backHref={backHref}
-        backLabel={t("back")}
-        chip={t("pay.chip", { number: sprintNumber, price })}
-      />
+      <ScreenHeader onBack={onBack} backLabel={t("back")} chip={chip} />
       <ScreenBody>
         <Eyebrow>{t("pay.eyebrow")}</Eyebrow>
-        <ScreenTitle className="mt-2">{t("pay.title", { price })}</ScreenTitle>
+        <ScreenTitle className="mt-2">{t("pay.title", { price: prices[plan] })}</ScreenTitle>
         <Panel className="mt-5 flex flex-col items-center gap-2 py-5">
           {merchant.qrSrc ? (
             <Image
@@ -119,14 +245,16 @@ function ProofStep({
   projectId,
   sprintId,
   sprintNumber,
-  price,
+  prices,
+  plan,
   mode,
   then,
   backHref,
   refusedReason,
   onBack,
-}: PayWithWaveProps & { onBack?: () => void }) {
+}: PayWithWaveProps & { plan: PaymentPlan; onBack?: () => void }) {
   const t = useTranslations("Parcours");
+  const chip = useChip(plan, sprintNumber, prices);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const previewRef = useRef<string | null>(null);
@@ -163,6 +291,7 @@ function ProofStep({
     const data = new FormData();
     data.set("projectId", projectId);
     data.set("sprintId", sprintId);
+    data.set("plan", plan);
     data.set("then", then);
     data.set("phone", phone);
     data.set("capture", file);
@@ -178,7 +307,7 @@ function ProofStep({
         onBack={onBack}
         backHref={onBack ? undefined : backHref}
         backLabel={t("back")}
-        chip={t("pay.chip", { number: sprintNumber, price })}
+        chip={chip}
       />
       <form onSubmit={submit} noValidate className="flex flex-1 flex-col">
         <ScreenBody>
@@ -260,5 +389,50 @@ function ProofStep({
         </ScreenFooter>
       </form>
     </Screen>
+  );
+}
+
+/** Le mois inclut ce sprint : rien à payer, un seul bouton. */
+function IncludedStep({ projectId, sprintId, sprintNumber, then, backHref, included }: PayWithWaveProps) {
+  const t = useTranslations("Parcours");
+  return (
+    <Screen>
+      <ScreenHeader backHref={backHref} backLabel={t("back")} chip={t("pay.includedChip")} />
+      <ScreenBody>
+        <Eyebrow>{t("pay.includedEyebrow")}</Eyebrow>
+        <ScreenTitle className="mt-2">{t("pay.includedTitle", { number: sprintNumber })}</ScreenTitle>
+        {included ? (
+          <>
+            <MeterTile
+              value={included.used}
+              target={included.of}
+              label={t("pay.includedMeter")}
+              className="mt-5 flex-none"
+            />
+            <p className="mt-3 flex items-center gap-2 text-sm text-ink-2">
+              <CalendarCheck className="size-4 shrink-0" aria-hidden />
+              {t("pay.includedUntil", { date: included.until })}
+            </p>
+          </>
+        ) : null}
+      </ScreenBody>
+      <ScreenFooter>
+        <form action={openIncludedSprint}>
+          <input type="hidden" name="projectId" value={projectId} />
+          <input type="hidden" name="sprintId" value={sprintId} />
+          <input type="hidden" name="then" value={then} />
+          <OpenButton>{t("pay.includedOpen", { number: sprintNumber })}</OpenButton>
+        </form>
+      </ScreenFooter>
+    </Screen>
+  );
+}
+
+function OpenButton({ children }: { children: React.ReactNode }) {
+  const { pending } = useFormStatus();
+  return (
+    <Button type="submit" loading={pending} className="w-full">
+      {children}
+    </Button>
   );
 }

@@ -20,15 +20,24 @@ export interface StartOfferProps {
   projectId: string;
   /** Montant d'un sprint, groupé par milliers (« 2 700 »), en FCFA. */
   sprintPrice: string;
+  /** La formule au mois : son montant (« 30 000 »), et combien de projets elle couvre. */
+  monthPrice: string;
+  monthProjects: number;
   /** Premier projet du porteur : le sprint 1 est offert. */
   firstSprintFree: boolean;
 }
 
 /**
  * 05 · Le porteur passe à l'action. Sur son premier projet, le sprint 1 est offert ;
- * ensuite, chaque sprint se paie par Wave à son ouverture, jamais pendant.
+ * ensuite, chaque sprint se paie par Wave à son ouverture, jamais pendant, ou le mois.
  */
-export async function StartOffer({ projectId, sprintPrice, firstSprintFree }: StartOfferProps) {
+export async function StartOffer({
+  projectId,
+  sprintPrice,
+  monthPrice,
+  monthProjects,
+  firstSprintFree,
+}: StartOfferProps) {
   const t = await getTranslations("Parcours");
   const perks = [
     { key: "sprints", icon: <Flag /> },
@@ -63,6 +72,9 @@ export async function StartOffer({ projectId, sprintPrice, firstSprintFree }: St
           </div>
           <p className="mt-1 text-sm text-ink-2">
             {firstSprintFree ? t("start.thenFree", { price: sprintPrice }) : t("start.then")}
+          </p>
+          <p className="mt-1 text-sm text-ink-2">
+            {t("start.orMonth", { price: monthPrice, projects: monthProjects })}
           </p>
         </Panel>
       </ScreenBody>

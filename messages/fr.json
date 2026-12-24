@@ -355,6 +355,7 @@
       "empty": "Aucun paiement à vérifier.",
       "emptyDone": "Aucun paiement traité.",
       "line": "Sprint {number} · {amount} FCFA",
+      "lineMonth": "Mois · {amount} FCFA (dès le sprint {number})",
       "phone": "Wave {phone}",
       "submitted": "Soumis le {date}",
       "decided": "le {date}",
@@ -1289,11 +1290,35 @@
       "thenFree": "Ensuite, {price} FCFA par sprint, payés par Wave quand tu ouvres le suivant.",
       "perSprint": "FCFA par sprint",
       "then": "Payés par Wave quand tu ouvres un sprint, jamais pendant.",
+      "orMonth": "Ou {price} FCFA par mois, jusqu'à {projects} projets.",
       "launch": "Lancer le sprint 1",
       "pay": "Payer le sprint 1"
     },
     "pay": {
       "chip": "Sprint {number} · {price} FCFA",
+      "chipPlan": "Sprint {number}",
+      "chipMonth": "Mois · {price} FCFA",
+      "planTitle": "Comment payer le sprint {number} ?",
+      "planLabel": "Formule de paiement",
+      "plans": {
+        "sprint": "Ce sprint",
+        "sprintDetail": "Tu paies à chaque sprint.",
+        "month": "Le mois",
+        "monthDetail": "{days} jours · jusqu'à {projects} projets, {sprints} sprints chacun."
+      },
+      "continue": "Continuer",
+      "monthNotice": {
+        "expired": "Ton mois s'est terminé le {date}.",
+        "refused": "Ta capture du mois a été refusée : renvoie-la pour retrouver tes sprints inclus.",
+        "projects_full": "Ton mois couvre déjà {projects} projets.",
+        "sprints_used": "Tu as utilisé les {sprints} sprints de ce projet inclus dans ton mois."
+      },
+      "includedChip": "Inclus dans ton mois",
+      "includedEyebrow": "Formule mois",
+      "includedTitle": "Sprint {number} inclus. Rien à payer.",
+      "includedMeter": "sprints de ce projet ce mois-ci",
+      "includedUntil": "Ton mois court jusqu'au {date}.",
+      "includedOpen": "Ouvrir le sprint {number}",
       "eyebrow": "Paiement Wave",
       "title": "Paie {price} FCFA avec Wave.",
       "scan": "Scanne ce QR dans Wave.",
@@ -1332,7 +1357,9 @@
         "sent": "Voici la capture de mon paiement.",
         "received": "Paiement reçu. On le vérifie sous 24 h ; ton sprint {number} est déjà ouvert.",
         "validated": "Paiement du sprint {number} validé. Merci !",
+        "validatedMonth": "Paiement du mois validé. Merci ! Tes sprints sont inclus jusqu'au {date}.",
         "refused": "Paiement du sprint {number} refusé : {reason}. Renvoie une capture sous 48 h, sinon le sprint se met en pause.",
+        "refusedMonth": "Paiement du mois refusé : {reason}. Renvoie une capture sous 48 h, sinon le sprint se met en pause.",
         "today": "Aujourd'hui"
       }
     },
@@ -1352,6 +1379,8 @@
       "rehearse": "Répéter 2 minutes",
       "paymentPending": "Paiement du sprint {number} en vérification",
       "paymentRefused": "Paiement du sprint {number} refusé : {reason}.",
+      "paymentPendingMonth": "Paiement du mois en vérification",
+      "paymentRefusedMonth": "Paiement du mois refusé : {reason}.",
       "resend": "Renvoyer la capture"
     },
     "followUp": {

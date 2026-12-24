@@ -355,6 +355,7 @@
       "empty": "No payment to check.",
       "emptyDone": "No payment handled yet.",
       "line": "Sprint {number} · {amount} FCFA",
+      "lineMonth": "Month · {amount} FCFA (from sprint {number})",
       "phone": "Wave {phone}",
       "submitted": "Submitted on {date}",
       "decided": "on {date}",
@@ -1289,11 +1290,35 @@
       "thenFree": "Then {price} FCFA per sprint, paid with Wave when you open the next one.",
       "perSprint": "FCFA per sprint",
       "then": "Paid with Wave when you open a sprint, never during one.",
+      "orMonth": "Or {price} FCFA a month, for up to {projects} projects.",
       "launch": "Start sprint 1",
       "pay": "Pay for sprint 1"
     },
     "pay": {
       "chip": "Sprint {number} · {price} FCFA",
+      "chipPlan": "Sprint {number}",
+      "chipMonth": "Month · {price} FCFA",
+      "planTitle": "How do you want to pay for sprint {number}?",
+      "planLabel": "Payment plan",
+      "plans": {
+        "sprint": "This sprint",
+        "sprintDetail": "You pay for each sprint.",
+        "month": "The month",
+        "monthDetail": "{days} days · up to {projects} projects, {sprints} sprints each."
+      },
+      "continue": "Continue",
+      "monthNotice": {
+        "expired": "Your month ended on {date}.",
+        "refused": "Your month screenshot was refused: send it again to get your included sprints back.",
+        "projects_full": "Your month already covers {projects} projects.",
+        "sprints_used": "You have used the {sprints} sprints of this project included in your month."
+      },
+      "includedChip": "Included in your month",
+      "includedEyebrow": "Monthly plan",
+      "includedTitle": "Sprint {number} is included. Nothing to pay.",
+      "includedMeter": "sprints of this project this month",
+      "includedUntil": "Your month runs until {date}.",
+      "includedOpen": "Open sprint {number}",
       "eyebrow": "Wave payment",
       "title": "Pay {price} FCFA with Wave.",
       "scan": "Scan this QR code in Wave.",
@@ -1332,7 +1357,9 @@
         "sent": "Here is the screenshot of my payment.",
         "received": "Payment received. We'll check it within 24 h; your sprint {number} is already open.",
         "validated": "Payment for sprint {number} confirmed. Thank you!",
+        "validatedMonth": "Payment for the month confirmed. Thank you! Your sprints are included until {date}.",
         "refused": "Payment for sprint {number} refused: {reason}. Send a new screenshot within 48 h, or the sprint will be paused.",
+        "refusedMonth": "Payment for the month refused: {reason}. Send a new screenshot within 48 h, or the sprint will be paused.",
         "today": "Today"
       }
     },
@@ -1352,6 +1379,8 @@
       "rehearse": "Rehearse for 2 minutes",
       "paymentPending": "Payment for sprint {number} being checked",
       "paymentRefused": "Payment for sprint {number} refused: {reason}.",
+      "paymentPendingMonth": "Payment for the month being checked",
+      "paymentRefusedMonth": "Payment for the month refused: {reason}.",
       "resend": "Send the screenshot again"
     },
     "followUp": {

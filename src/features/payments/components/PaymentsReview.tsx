@@ -120,7 +120,9 @@ function PaymentCard({ payment }: { payment: ReviewPayment }) {
           {payment.owner} · {payment.projectTitle}
         </p>
         <p className="mt-0.5 text-sm text-foreground">
-          {t("line", { number: payment.sprintNumber, amount: payment.amountLabel })}
+          {payment.plan === "month"
+            ? t("lineMonth", { number: payment.sprintNumber, amount: payment.amountLabel })
+            : t("line", { number: payment.sprintNumber, amount: payment.amountLabel })}
         </p>
         <p className="tabular text-sm text-muted-foreground">{t("phone", { phone: payment.payerPhone })}</p>
         <p className="text-xs text-muted-foreground">{t("submitted", { date: payment.submittedLabel })}</p>

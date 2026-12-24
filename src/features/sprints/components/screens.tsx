@@ -142,24 +142,25 @@ export async function WeekHome(view: WeekView) {
   );
 }
 
-/** Le paiement du sprint en vérification, ou refusé avec la capture à renvoyer. */
+/** Le paiement (sprint ou mois) en vérification, ou refusé avec la capture à renvoyer. */
 function PaymentNotice({ t, payment }: { t: T; payment: NonNullable<WeekView["payment"]> }) {
+  const month = payment.plan === "month";
   if (payment.status === "pending") {
     return (
       <p className="mb-3 flex items-center gap-2.5 rounded-xl bg-gold-tint px-3.5 py-2.5 text-[15px] font-semibold text-gold-ink">
         <Clock className="size-4 shrink-0" aria-hidden />
-        {t("week.paymentPending", { number: payment.sprintNumber })}
+        {month ? t("week.paymentPendingMonth") : t("week.paymentPending", { number: payment.sprintNumber })}
       </p>
     );
   }
+  const reason = payment.reason ? t(`pay.reasons.${payment.reason}`) : "";
   return (
     <div className="mb-3 rounded-xl bg-coral-tint px-3.5 py-3 text-coral-deep">
       <p className="flex items-start gap-2.5 text-[15px] font-semibold">
         <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
-        {t("week.paymentRefused", {
-          number: payment.sprintNumber,
-          reason: payment.reason ? t(`pay.reasons.${payment.reason}`) : "",
-        })}
+        {month
+          ? t("week.paymentRefusedMonth", { reason })
+          : t("week.paymentRefused", { number: payment.sprintNumber, reason })}
       </p>
       {payment.resendHref ? (
         <TextLink href={payment.resendHref} icon={<ArrowRight aria-hidden />} className="mt-2 ml-6.5">
@@ -503,8 +504,9 @@ export async function VerdictNext({ projectId, sprint }: VerdictView) {
 }
 
 /**
- * Ouvrir le sprint suivant passe par son paiement Wave ; `then` : l'écran d'arrivée, le
- * sprint lui-même ou « Mes clients » quand le test porte sur les clients existants.
+ * Ouvrir le sprint suivant passe par l'écran de paiement (Wave, ou inclus dans le mois) ;
+ * `then` : l'écran d'arrivée, le sprint lui-même ou « Mes clients » quand le test porte
+ * sur les clients existants.
  */
 function NextSprintLink({
   projectId,

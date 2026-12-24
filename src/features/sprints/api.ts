@@ -8,6 +8,7 @@ import {
   isSprintId,
   sprintState,
   type Objection,
+  type PaymentPlan,
   type RefusalReason,
   type Sprint,
   type SprintPayment,
@@ -41,9 +42,10 @@ export interface WeekView {
   objection: Objection | null;
   customersLabel: string;
   hasMessages: boolean;
-  /** Paiement de sprint qui attend : en vérification, ou refusé (capture à renvoyer). */
+  /** Paiement (sprint ou mois) qui attend : en vérification, ou refusé (capture à renvoyer). */
   payment: null | {
     sprintNumber: number;
+    plan: PaymentPlan;
     status: "pending" | "refused";
     reason?: RefusalReason;
     resendHref?: string;
@@ -56,6 +58,7 @@ function waitingPayment(projectId: string, payments: SprintPayment[]): WeekView[
   if (!last || last.status === "validated") return null;
   return {
     sprintNumber: last.sprintNumber,
+    plan: last.plan,
     status: last.status,
     reason: last.reason,
     resendHref: last.status === "refused" ? routes.parcours.pay(projectId, last.sprintId) : undefined,
@@ -126,11 +129,19 @@ async function paymentMessages(
       time: clock(p.decidedAt ?? p.submittedAt),
       ...(p.status === "refused"
         ? {
-            text: t("refused", { number: p.sprintNumber, reason: p.reason ? tr(p.reason) : "" }),
+            text:
+              p.plan === "month"
+                ? t("refusedMonth", { reason: p.reason ? tr(p.reason) : "" })
+                : t("refused", { number: p.sprintNumber, reason: p.reason ? tr(p.reason) : "" }),
             action: "resend_payment" as const,
             href: routes.parcours.pay(projectId, p.sprintId),
           }
-        : { text: t("validated", { number: p.sprintNumber }) }),
+        : {
+            text:
+              p.plan === "month" && p.periodEnd
+                ? t("validatedMonth", { date: `${p.periodEnd.slice(8, 10)}/${p.periodEnd.slice(5, 7)}` })
+                : t("validated", { number: p.sprintNumber }),
+          }),
     }));
   return { head, tail };
 }

@@ -14,6 +14,10 @@ export {
   reached,
   sprintToOpen,
   paymentMode,
+  monthCoverage,
+  monthEnd,
   type SprintState,
   type PaymentMode,
+  type MonthPass,
+  type MonthCoverage,
 } from "./logic";

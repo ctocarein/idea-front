@@ -234,10 +234,11 @@ export interface Scenario {
     owner: string;
   };
   /**
-   * L'offre : un prix par sprint, payé à l'ouverture du sprint, jamais pendant.
-   * Le sprint 1 du premier projet d'un porteur est offert.
+   * L'offre : un prix par sprint, ou un mois qui inclut les sprints de plusieurs projets.
+   * Toujours payé à l'ouverture d'un sprint, jamais pendant. Le sprint 1 du premier
+   * projet d'un porteur est offert.
    */
-  offer: { sprintPriceFcfa: number; firstSprintFree: boolean };
+  offer: { sprintPriceFcfa: number; firstSprintFree: boolean; month: MonthOffer };
   comprehension: Comprehension;
   sprints: Record<SprintId, Sprint>;
   objections: Objection[];
@@ -254,6 +255,25 @@ export interface Scenario {
  * capture sous 48 h, sinon le sprint se met en pause.
  */
 export type PaymentStatus = "pending" | "validated" | "refused";
+/** Payer le sprint qu'on ouvre, ou le mois (les sprints suivants sont inclus). */
+export type PaymentPlan = "sprint" | "month";
+
+/** La formule au mois : un prix, pour un nombre de projets et de sprints par projet. */
+export interface MonthOffer {
+  priceFcfa: number;
+  /** Projets couverts au plus. */
+  projects: number;
+  /** Sprints inclus au plus, par projet. */
+  sprintsPerProject: number;
+  /** Durée, à compter du premier envoi de la capture. */
+  days: number;
+}
+
+/** Un sprint ouvert avec la formule au mois. */
+export interface CoveredSprint {
+  projectId: string;
+  sprintId: SprintId;
+}
 export type RefusalReason = "amount" | "unreadable" | "not_found";
 
 export interface SprintPayment {
@@ -262,8 +282,10 @@ export interface SprintPayment {
   projectId: string;
   projectTitle: string;
   owner: string;
+  /** Le sprint dont l'ouverture a demandé ce paiement. */
   sprintId: SprintId;
   sprintNumber: number;
+  plan: PaymentPlan;
   amountFcfa: number;
   /** Numéro Wave qui a payé (chiffres seuls). */
   payerPhone: string;
@@ -275,4 +297,7 @@ export interface SprintPayment {
   status: PaymentStatus;
   reason?: RefusalReason;
   decidedAt?: string;
+  /** Formule au mois : fin de la période (date ISO), et les sprints qu'elle a ouverts. */
+  periodEnd?: string;
+  covers?: CoveredSprint[];
 }

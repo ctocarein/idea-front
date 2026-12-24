@@ -4,9 +4,19 @@ import { getLocale } from "next-intl/server";
 
 import { redirect } from "@/i18n/navigation";
 import { routes } from "@/shared/config/routes";
-import { isMoment, isSprintId } from "./logic";
+import { isMoment, isSprintId, monthCoverage, monthEnd, paymentMode, type MonthPass } from "./logic";
 import { otherPayments } from "./payments";
-import type { Moment, PaymentStatus, RefusalReason, Scenario, Snapshot, SprintId, SprintPayment } from "./types";
+import type {
+  CoveredSprint,
+  Moment,
+  PaymentPlan,
+  PaymentStatus,
+  RefusalReason,
+  Scenario,
+  Snapshot,
+  SprintId,
+  SprintPayment,
+} from "./types";
 import { YAO } from "./yao";
 
 /**
@@ -90,11 +100,38 @@ const STATUSES: readonly PaymentStatus[] = ["pending", "validated", "refused"];
 const REASONS: readonly RefusalReason[] = ["amount", "unreadable", "not_found"];
 
 type Stored = Partial<
-  Pick<SprintPayment, "status" | "reason" | "payerPhone" | "fileName" | "hasCapture" | "submittedAt" | "decidedAt">
+  Pick<
+    SprintPayment,
+    | "status"
+    | "reason"
+    | "plan"
+    | "payerPhone"
+    | "fileName"
+    | "hasCapture"
+    | "submittedAt"
+    | "decidedAt"
+    | "periodEnd"
+    | "covers"
+  >
 >;
 
 export function isRefusalReason(value: unknown): value is RefusalReason {
   return typeof value === "string" && (REASONS as readonly string[]).includes(value);
+}
+
+export function isPaymentPlan(value: unknown): value is PaymentPlan {
+  return value === "sprint" || value === "month";
+}
+
+function asCovers(value: unknown): CoveredSprint[] | null {
+  if (!Array.isArray(value)) return null;
+  const out: CoveredSprint[] = [];
+  for (const item of value as unknown[]) {
+    if (!item || typeof item !== "object") continue;
+    const { projectId, sprintId } = item as Record<string, unknown>;
+    if (typeof projectId === "string" && isSprintId(sprintId)) out.push({ projectId, sprintId });
+  }
+  return out;
 }
 
 function asStored(value: unknown): Stored | null {
@@ -104,7 +141,10 @@ function asStored(value: unknown): Stored | null {
   // Seules les clés présentes : elles complètent les données de test sans les effacer.
   const out: Stored = { status: v.status as PaymentStatus };
   if (isRefusalReason(v.reason)) out.reason = v.reason;
-  for (const key of ["payerPhone", "fileName", "submittedAt", "decidedAt"] as const) {
+  if (isPaymentPlan(v.plan)) out.plan = v.plan;
+  const covers = asCovers(v.covers);
+  if (covers) out.covers = covers;
+  for (const key of ["payerPhone", "fileName", "submittedAt", "decidedAt", "periodEnd"] as const) {
     const text = v[key];
     if (typeof text === "string") out[key] = text;
   }
@@ -151,6 +191,7 @@ function scenarioPayments(stored: Record<string, Stored>): SprintPayment[] {
       const id = paymentId(scenario.id, sprintId);
       const s = stored[id];
       if (!s?.status || !s.submittedAt) continue;
+      const plan = s.plan ?? "sprint";
       out.push({
         id,
         projectId: scenario.id,
@@ -158,7 +199,8 @@ function scenarioPayments(stored: Record<string, Stored>): SprintPayment[] {
         owner: scenario.project.owner,
         sprintId,
         sprintNumber: scenario.sprints[sprintId].number,
-        amountFcfa: scenario.offer.sprintPriceFcfa,
+        plan,
+        amountFcfa: plan === "month" ? scenario.offer.month.priceFcfa : scenario.offer.sprintPriceFcfa,
         payerPhone: s.payerPhone ?? "",
         fileName: s.fileName ?? "",
         hasCapture: s.hasCapture ?? false,
@@ -166,6 +208,8 @@ function scenarioPayments(stored: Record<string, Stored>): SprintPayment[] {
         status: s.status,
         reason: s.reason,
         decidedAt: s.decidedAt,
+        periodEnd: s.periodEnd,
+        covers: s.covers,
       });
     }
   }
@@ -185,18 +229,76 @@ export async function getProjectPayments(projectId: string): Promise<SprintPayme
     .sort((a, b) => a.submittedAt.localeCompare(b.submittedAt));
 }
 
-/** À n'appeler que depuis une Server Action : le paiement soumis attend l'équipe. */
+/**
+ * À n'appeler que depuis une Server Action : le paiement soumis attend l'équipe. Un mois
+ * commence au premier envoi de la capture ; renvoyer une capture refusée ne le décale pas.
+ */
 export async function recordPayment(
   projectId: string,
   sprintId: SprintId,
-  proof: { payerPhone: string; fileName: string; hasCapture: boolean },
+  proof: { plan: PaymentPlan; payerPhone: string; fileName: string; hasCapture: boolean },
 ): Promise<void> {
   const stored = await readStored();
-  stored[paymentId(projectId, sprintId)] = {
-    status: "pending",
-    ...proof,
-    submittedAt: new Date().toISOString(),
+  const id = paymentId(projectId, sprintId);
+  const previous = stored[id];
+  const now = new Date();
+  const month =
+    proof.plan === "month"
+      ? previous?.plan === "month" && previous.periodEnd && previous.covers
+        ? { periodEnd: previous.periodEnd, covers: previous.covers }
+        : { periodEnd: monthEnd(now, SCENARIOS[projectId]?.offer.month ?? YAO.offer.month), covers: [{ projectId, sprintId }] }
+      : {};
+  stored[id] = { status: "pending", ...proof, ...month, submittedAt: now.toISOString() };
+  await writeStored(stored);
+}
+
+/** Le dernier mois payé par le porteur (tous projets confondus), et le sprint qui l'a demandé. */
+export type StoredMonthPass = MonthPass & { id: string; projectId: string; sprintId: SprintId };
+
+export async function getMonthPass(): Promise<StoredMonthPass | null> {
+  const months = scenarioPayments(await readStored())
+    .filter((p) => p.plan === "month" && p.periodEnd)
+    .sort((a, b) => (a.periodEnd ?? "").localeCompare(b.periodEnd ?? ""));
+  const last = months.at(-1);
+  if (!last?.periodEnd) return null;
+  return {
+    id: last.id,
+    projectId: last.projectId,
+    sprintId: last.sprintId,
+    status: last.status,
+    periodEnd: last.periodEnd,
+    covers: last.covers ?? [],
   };
+}
+
+/**
+ * Tout ce qu'il faut pour ouvrir un sprint : le paiement déjà soumis, le mois en cours,
+ * et ce que l'écran de paiement permet (`paymentMode`). Le back V2 le calculera.
+ */
+export async function loadPaymentContext(projectId: string, sprintId: SprintId) {
+  const state = await loadProject(projectId);
+  const existing = (await getProjectPayments(projectId)).find((p) => p.sprintId === sprintId);
+  const pass = await getMonthPass();
+  const coverage = monthCoverage(pass, { projectId, now: new Date(), offer: state.scenario.offer.month });
+  const mode = paymentMode({
+    snapshot: state.snapshot,
+    sprints: state.scenario.sprints,
+    sprintId,
+    firstSprintFree: state.scenario.offer.firstSprintFree,
+    existing: existing?.status,
+    coverage,
+  });
+  return { ...state, existing, pass, coverage, mode };
+}
+
+/** À n'appeler que depuis une Server Action : un sprint de plus ouvert avec le mois. */
+export async function includeInMonth(passId: string, sprint: CoveredSprint): Promise<void> {
+  const stored = await readStored();
+  const pass = stored[passId];
+  if (!pass) return;
+  const covers = pass.covers ?? [];
+  if (covers.some((c) => c.projectId === sprint.projectId && c.sprintId === sprint.sprintId)) return;
+  stored[passId] = { ...pass, covers: [...covers, sprint] };
   await writeStored(stored);
 }
 

@@ -33,8 +33,8 @@ export const routes = {
   shares: "/dashboard/shares",
 
   /**
-   * Parcours V2 d'un projet : Comprendre (gratuit), puis l'espace d'action, un sprint
-   * payé à la fois (le sprint 1 du premier projet est offert).
+   * Parcours V2 d'un projet : Comprendre (gratuit), puis l'espace d'action, payé au
+   * sprint ou au mois (le sprint 1 du premier projet est offert).
    * Fiche publique partagée : `sharedFiche`.
    */
   parcours: {
@@ -52,7 +52,7 @@ export const routes = {
     objectionTips: (id: string, objectionId: string) =>
       `${projectBase(id)}/repeter/objections/${objectionId}/conseils`,
     sprint: (id: string, sprintId: string) => `${projectBase(id)}/sprints/${sprintId}`,
-    /** Payer un sprint par Wave ; `then` : l'écran d'arrivée une fois le sprint ouvert. */
+    /** Ouvrir un sprint : payer par Wave, ou l'ouvrir s'il est inclus dans le mois. `then` : l'écran d'arrivée. */
     pay: (id: string, sprintId: string, then: "sprint" | "customers" = "sprint") =>
       `${projectBase(id)}/sprints/${sprintId}/paiement${then === "customers" ? "?apres=clients" : ""}`,
     verdict: (id: string, sprintId: string) => `${projectBase(id)}/sprints/${sprintId}/verdict`,

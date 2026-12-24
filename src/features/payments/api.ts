@@ -5,8 +5,8 @@ import { redirect } from "@/i18n/navigation";
 import { env } from "@/shared/config/env";
 import { formatNumber } from "@/shared/lib/format";
 import { routes } from "@/shared/config/routes";
-import { isSprintId, paymentMode, sprintState, type SprintPayment } from "@/features/demo";
-import { getProjectPayments, listPayments, loadProject } from "@/features/demo/api";
+import { isSprintId, sprintState, type Scenario, type SprintPayment } from "@/features/demo";
+import { listPayments, loadPaymentContext, loadProject } from "@/features/demo/api";
 import type { PayWithWaveProps, WaveMerchant } from "./components/PayWithWave";
 import type { ReviewPayment } from "./components/PaymentsReview";
 import type { StartOfferProps } from "./components/StartOffer";
@@ -27,8 +27,24 @@ export async function getStartOffer(projectId: string): Promise<StartOfferProps>
   return {
     projectId,
     sprintPrice: formatNumber(scenario.offer.sprintPriceFcfa),
+    monthPrice: formatNumber(scenario.offer.month.priceFcfa),
+    monthProjects: scenario.offer.month.projects,
     firstSprintFree: scenario.offer.firstSprintFree,
   };
+}
+
+/** Les deux formules, telles que l'écran les montre. */
+function offerOf(scenario: Scenario): Pick<PayWithWaveProps, "prices" | "month"> {
+  const { sprintPriceFcfa, month } = scenario.offer;
+  return {
+    prices: { sprint: formatNumber(sprintPriceFcfa), month: formatNumber(month.priceFcfa) },
+    month: { projects: month.projects, sprintsPerProject: month.sprintsPerProject, days: month.days },
+  };
+}
+
+/** Date ISO → « 23/01 ». */
+function day(iso: string): string {
+  return `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 }
 
 function waveMerchant(): WaveMerchant {
@@ -42,25 +58,19 @@ function waveMerchant(): WaveMerchant {
 }
 
 /**
- * L'écran Wave d'un sprint : l'ouvrir en payant, ou renvoyer une capture refusée.
- * Sinon (déjà payé, sprint offert, pas encore le moment), on renvoie où reprendre.
+ * L'écran Wave d'un sprint : l'ouvrir en payant (au sprint ou au mois), l'ouvrir sans
+ * payer quand le mois l'inclut, ou renvoyer une capture refusée. Sinon (déjà payé,
+ * sprint offert, pas encore le moment), on renvoie où reprendre.
  */
 export async function getPaymentScreen(
   projectId: string,
   sprintIdParam: string,
   then: "sprint" | "customers",
 ): Promise<PayWithWaveProps> {
-  const { scenario, snapshot } = await loadProject(projectId);
+  await loadProject(projectId);
   if (!isSprintId(sprintIdParam)) notFound();
   const sprintId = sprintIdParam;
-  const existing = (await getProjectPayments(projectId)).find((p) => p.sprintId === sprintId);
-  const mode = paymentMode({
-    snapshot,
-    sprints: scenario.sprints,
-    sprintId,
-    firstSprintFree: scenario.offer.firstSprintFree,
-    existing: existing?.status,
-  });
+  const { scenario, snapshot, existing, pass, coverage, mode } = await loadPaymentContext(projectId, sprintId);
   if (!mode) {
     const href =
       sprintState(snapshot, sprintId) !== "upcoming"
@@ -82,12 +92,30 @@ export async function getPaymentScreen(
     projectId,
     sprintId,
     sprintNumber: scenario.sprints[sprintId].number,
-    price: formatNumber(scenario.offer.sprintPriceFcfa),
+    ...offerOf(scenario),
     mode,
     then,
     backHref,
     merchant: waveMerchant(),
+    plan: mode === "resend" ? existing?.plan : undefined,
     refusedReason: mode === "resend" ? existing?.reason : undefined,
+    included:
+      mode === "included" && pass
+        ? {
+            until: day(pass.periodEnd),
+            used: pass.covers.filter((c) => c.projectId === projectId).length + 1,
+            of: scenario.offer.month.sprintsPerProject,
+          }
+        : undefined,
+    // Un mois existe mais n'inclut pas ce sprint : on dit pourquoi, au-dessus du choix.
+    monthNotice:
+      mode === "open" && pass && coverage && coverage !== "covered"
+        ? {
+            kind: coverage,
+            date: day(pass.periodEnd),
+            resendHref: coverage === "refused" ? routes.parcours.pay(pass.projectId, pass.sprintId) : undefined,
+          }
+        : undefined,
   };
 }
 
