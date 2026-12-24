@@ -1,3 +1,4 @@
+import { PILOT_SPRINT_PRICE_FCFA } from "./payments";
 import type { Axes, CellState, CycleStage, Scenario, Snapshot, Sprint } from "./types";
 
 /**
@@ -394,12 +395,10 @@ export const YAO: Scenario = {
     customersLabel: "des maquis",
     customerLabel: "le maquis",
     customersNoun: "maquis",
+    owner: "M. Yao",
   },
-  subscription: {
-    methods: ["Wave", "Orange Money", "MTN MoMo", "Moov Money", "Carte bancaire"],
-    weekPrice: "[PRIX]",
-    monthPrice: "[PRIX]",
-  },
+  // Premier projet de M. Yao : son sprint 1 est offert.
+  offer: { sprintPriceFcfa: PILOT_SPRINT_PRICE_FCFA, firstSprintFree: true },
   comprehension: {
     transcript: `… chef d'équipe dans une ferme à Azaguié. Je veux ma propre ferme\u00a0: 2${NB}000 poulets de chair toutes les 7 semaines. Il me faut 15 millions.`,
     problem: "Les maquis manquent de poulet le week-end.",

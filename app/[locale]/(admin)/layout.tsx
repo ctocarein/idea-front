@@ -23,6 +23,7 @@ export default async function AdminLayout({
   const nav: NavItem[] = [
     { href: routes.admin, label: t("nav.overview"), shortLabel: t("nav.overviewShort"), icon: "overview" },
     { href: routes.adminProjects, label: t("nav.projects"), icon: "projects" },
+    { href: routes.adminPayments, label: t("nav.payments"), icon: "payments" },
     { href: routes.adminOpportunities, label: t("nav.opportunities"), icon: "opportunities" },
     { href: routes.adminScoringGrid, label: t("nav.grid"), icon: "grid" },
     { href: routes.adminAuditLogs, label: t("nav.audit"), icon: "audit" },

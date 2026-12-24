@@ -1,21 +1,26 @@
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import { redirect } from "@/i18n/navigation";
 import { getSession } from "@/shared/auth/server";
 import { routes } from "@/shared/config/routes";
-import { sprintState, type Objection, type Sprint, type SprintId, type SprintState, type ThreadMessage } from "@/features/demo";
-import { loadSubscribedProject } from "@/features/demo/api";
+import {
+  isSprintId,
+  sprintState,
+  type Objection,
+  type RefusalReason,
+  type Sprint,
+  type SprintPayment,
+  type SprintState,
+  type ThreadMessage,
+} from "@/features/demo";
+import { getProjectPayments, loadSubscribedProject } from "@/features/demo/api";
 
 /**
  * Lectures de l'espace d'action : la semaine, le suivi, les sprints et leurs verdicts.
  * Source : données de test (`features/demo`), à remplacer par les endpoints V2
  * (sprints, preuves, verdicts, relances).
  */
-
-function isSprintId(value: string): value is SprintId {
-  return value === "s1" || value === "s2" || value === "s3";
-}
 
 function initials(name: string): string {
   return name
@@ -36,6 +41,25 @@ export interface WeekView {
   objection: Objection | null;
   customersLabel: string;
   hasMessages: boolean;
+  /** Paiement de sprint qui attend : en vérification, ou refusé (capture à renvoyer). */
+  payment: null | {
+    sprintNumber: number;
+    status: "pending" | "refused";
+    reason?: RefusalReason;
+    resendHref?: string;
+  };
+}
+
+/** Le paiement le plus récent qui attend encore quelque chose (vérification ou nouvelle capture). */
+function waitingPayment(projectId: string, payments: SprintPayment[]): WeekView["payment"] {
+  const last = payments.at(-1);
+  if (!last || last.status === "validated") return null;
+  return {
+    sprintNumber: last.sprintNumber,
+    status: last.status,
+    reason: last.reason,
+    resendHref: last.status === "refused" ? routes.parcours.pay(projectId, last.sprintId) : undefined,
+  };
 }
 
 export async function getWeek(projectId: string): Promise<WeekView> {
@@ -55,12 +79,60 @@ export async function getWeek(projectId: string): Promise<WeekView> {
     objection: running ? (scenario.objections.find((o) => o.id === sprint.objectionId) ?? null) : null,
     customersLabel: scenario.project.customersLabel,
     hasMessages: snapshot.thread.length > 0,
+    payment: waitingPayment(projectId, await getProjectPayments(projectId)),
   };
 }
 
 export interface FollowUpView {
   projectId: string;
   thread: (ThreadMessage & { href?: string })[];
+}
+
+/** Heure d'un instant ISO, à Abidjan (UTC toute l'année) : même texte au serveur et au client. */
+function clock(iso: string): string {
+  return iso.slice(11, 16);
+}
+
+/**
+ * Les messages du paiement dans le fil : la capture envoyée et l'accusé de réception en
+ * tête du sprint qu'elle a ouvert ; la décision de l'équipe à la fin, la plus récente.
+ * Le back enverra ces messages ; ici, ils suivent les paiements de la démonstration.
+ */
+async function paymentMessages(
+  projectId: string,
+  currentSprint: string | null,
+): Promise<{ head: FollowUpView["thread"]; tail: FollowUpView["thread"] }> {
+  const t = await getTranslations("Parcours.pay.thread");
+  const tr = await getTranslations("Parcours.pay.reasons");
+  const payments = await getProjectPayments(projectId);
+  const current = payments.find((p) => p.sprintId === currentSprint);
+  const head: FollowUpView["thread"] = current
+    ? [
+        { mine: true, text: t("sent"), time: clock(current.submittedAt) },
+        { mine: false, text: t("received", { number: current.sprintNumber }), time: clock(current.submittedAt) },
+      ]
+    : [];
+  const today = new Date().toISOString().slice(0, 10);
+  const dayOf = (iso: string) => (iso.slice(0, 10) === today ? t("today") : `${iso.slice(8, 10)}/${iso.slice(5, 7)}`);
+  const tail: FollowUpView["thread"] = payments
+    .filter((p) => p.decidedAt && (p.sprintId === currentSprint || p.status === "refused"))
+    .map((p, i, list) => ({
+      // Une pastille de jour au premier message, puis à chaque changement de jour.
+      day:
+        i === 0 || dayOf(list[i - 1]?.decidedAt ?? "") !== dayOf(p.decidedAt ?? "")
+          ? dayOf(p.decidedAt ?? "")
+          : undefined,
+      mine: false,
+      time: clock(p.decidedAt ?? p.submittedAt),
+      ...(p.status === "refused"
+        ? {
+            text: t("refused", { number: p.sprintNumber, reason: p.reason ? tr(p.reason) : "" }),
+            action: "resend_payment" as const,
+            href: routes.parcours.pay(projectId, p.sprintId),
+          }
+        : { text: t("validated", { number: p.sprintNumber }) }),
+    }));
+  return { head, tail };
 }
 
 /** Le fil des relances (elles arrivent sur WhatsApp ; l'appli en garde la trace). */
@@ -77,9 +149,14 @@ export async function getFollowUp(projectId: string): Promise<FollowUpView> {
     }
     return undefined;
   };
+  const { head, tail } = await paymentMessages(projectId, snapshot.currentSprint);
   return {
     projectId,
-    thread: snapshot.thread.map((message) => ({ ...message, href: hrefFor(message.action) })),
+    thread: [
+      ...head,
+      ...snapshot.thread.map((message) => ({ ...message, href: hrefFor(message.action) })),
+      ...tail,
+    ],
   };
 }
 

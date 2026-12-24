@@ -344,10 +344,36 @@
   "Admin": {
     "space": "Back-office",
     "roles": { "admin": "Administrateur", "analyst": "Analyste" },
-    "nav": { "overview": "Vue d’ensemble", "overviewShort": "Aperçu", "projects": "Projets", "mentors": "Mentors", "opportunities": "Opportunités", "grid": "Grille", "audit": "Audit",
+    "nav": { "overview": "Vue d’ensemble", "overviewShort": "Aperçu", "projects": "Projets", "payments": "Paiements", "mentors": "Mentors", "opportunities": "Opportunités", "grid": "Grille", "audit": "Audit",
       "jobs": "Jobs",
       "analytics": "Apprentissage",
       "analyticsShort": "Appr." },
+    "payments": {
+      "title": "Paiements à vérifier",
+      "subtitle": "Retrouve chaque paiement dans Wave Business, puis valide ou refuse. Le porteur voit la décision dans son suivi.",
+      "tabs": { "label": "Statut des paiements", "pending": "À vérifier · {count}", "done": "Traités · {count}" },
+      "empty": "Aucun paiement à vérifier.",
+      "emptyDone": "Aucun paiement traité.",
+      "line": "Sprint {number} · {amount} FCFA",
+      "phone": "Wave {phone}",
+      "submitted": "Soumis le {date}",
+      "decided": "le {date}",
+      "capture": "Voir la capture",
+      "captureTitle": "Capture · {owner}",
+      "captureAlt": "Capture du paiement de {owner}",
+      "noCapture": "Aperçu indisponible ({file}).",
+      "validate": "Valider",
+      "refuse": "Refuser",
+      "refuseTitle": "Refuser ce paiement",
+      "refuseHint": "Le porteur verra le motif et pourra renvoyer une capture sous 48 h.",
+      "reason": "Motif du refus",
+      "reasons": { "amount": "Montant différent", "unreadable": "Capture illisible", "not_found": "Transaction introuvable" },
+      "confirmRefuse": "Refuser le paiement",
+      "status": { "validated": "Validé", "refused": "Refusé · {reason}" },
+      "validatedToast": "Paiement validé.",
+      "refusedToast": "Paiement refusé. Le porteur est prévenu.",
+      "failed": "Ce paiement a déjà été traité."
+    },
     "overview": {
       "title": "Tableau d’apprentissage",
       "subtitle": "La métrique nord : la transformation, pas le revenu.",
@@ -1154,7 +1180,8 @@
       "unknowns": "Ce qu'on ne sait pas encore",
       "firstTest": "Ton premier test",
       "fiche": "Ta fiche",
-      "subscribe": "Abonnement",
+      "start": "Passer à l'action",
+      "pay": "Paiement",
       "week": "Ma semaine",
       "followUp": "Ton suivi",
       "simulator": "Simulateur",
@@ -1246,25 +1273,68 @@
         "public": { "cta": "Évalue ton projet, toi aussi" }
       }
     },
-    "subscribe": {
+    "start": {
       "chip": "Espace d'action",
-      "eyebrow": "Abonnement",
+      "eyebrowFree": "Premier projet",
+      "eyebrow": "Sprint 1",
+      "titleFree": "Ton premier sprint est offert.",
       "title": "Passe à l'action. On avance avec toi.",
       "perks": {
         "sprints": "Des sprints de 7 à 14 jours",
         "reminders": "Des relances sur WhatsApp",
         "proofs": "Des preuves vérifiées par un humain"
       },
-      "period": "Durée de l'abonnement",
-      "week": "À la semaine",
-      "month": "Au mois",
-      "perWeek": "FCFA / semaine",
-      "perMonth": "FCFA / mois",
-      "cancel": "Résiliable à tout moment.",
-      "method": "Moyen de paiement",
+      "free": "0 FCFA",
+      "forSprint1": "pour ton sprint 1",
+      "thenFree": "Ensuite, {price} FCFA par sprint, payés par Wave quand tu ouvres le suivant.",
+      "perSprint": "FCFA par sprint",
+      "then": "Payés par Wave quand tu ouvres un sprint, jamais pendant.",
+      "launch": "Lancer le sprint 1",
+      "pay": "Payer le sprint 1"
+    },
+    "pay": {
+      "chip": "Sprint {number} · {price} FCFA",
+      "eyebrow": "Paiement Wave",
+      "title": "Paie {price} FCFA avec Wave.",
+      "scan": "Scanne ce QR dans Wave.",
+      "merchant": "Ideaxion · {number}",
+      "numberPlaceholder": "[NUMÉRO MARCHAND]",
+      "qrPlaceholder": "[QR MARCHAND]",
+      "qrAlt": "QR code marchand Wave d'Ideaxion",
+      "samePhone": "Sur ce téléphone, touche « Ouvrir Wave ».",
+      "openWave": "Ouvrir Wave",
+      "paid": "J'ai payé",
+      "proofEyebrow": "Preuve de paiement",
+      "proofTitle": "Joins la capture du paiement.",
+      "resendTitle": "Renvoie la capture du paiement.",
+      "choose": "Choisir la capture",
       "change": "Changer",
-      "others": "Aussi : {list}",
-      "pay": "Payer avec {method}"
+      "previewAlt": "Capture du paiement choisie",
+      "phone": "Numéro Wave qui a payé",
+      "phonePlaceholder": "07 00 00 00 00",
+      "opensNow": "Ton sprint s'ouvre tout de suite. Ideaxion vérifie sous 24 h.",
+      "refused": "Refusé : {reason}.",
+      "pauseRule": "Sans nouvelle capture sous 48 h, le sprint se met en pause.",
+      "submit": "Soumettre mon paiement",
+      "resend": "Renvoyer la capture",
+      "errors": {
+        "missing": "Joins la capture du paiement.",
+        "type": "Envoie une image PNG, JPG ou WebP.",
+        "size": "Image trop lourde : 5 Mo au plus.",
+        "phone": "Entre le numéro Wave qui a payé."
+      },
+      "reasons": {
+        "amount": "le montant ne correspond pas",
+        "unreadable": "la capture est illisible",
+        "not_found": "la transaction est introuvable"
+      },
+      "thread": {
+        "sent": "Voici la capture de mon paiement.",
+        "received": "Paiement reçu. On le vérifie sous 24 h ; ton sprint {number} est déjà ouvert.",
+        "validated": "Paiement du sprint {number} validé. Merci !",
+        "refused": "Paiement du sprint {number} refusé : {reason}. Renvoie une capture sous 48 h, sinon le sprint se met en pause.",
+        "today": "Aujourd'hui"
+      }
     },
     "week": {
       "hello": "Bonjour {name}",
@@ -1279,7 +1349,10 @@
       "reminders": "Mes relances",
       "profile": "Mon profil",
       "objection": "Objection n° {rank} {customers} : « {quote} »",
-      "rehearse": "Répéter 2 minutes"
+      "rehearse": "Répéter 2 minutes",
+      "paymentPending": "Paiement du sprint {number} en vérification",
+      "paymentRefused": "Paiement du sprint {number} refusé : {reason}.",
+      "resend": "Renvoyer la capture"
     },
     "followUp": {
       "title": "Ideaxion · ton suivi",
@@ -1287,6 +1360,7 @@
       "rehearse": "Répéter 2 minutes",
       "openVerdict": "Lire mon verdict",
       "addProof": "Ajouter la preuve",
+      "resendPayment": "Renvoyer la capture",
       "note": "Ces messages arrivent sur ton WhatsApp."
     },
     "sprint": {

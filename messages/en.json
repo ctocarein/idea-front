@@ -344,10 +344,36 @@
   "Admin": {
     "space": "Back-office",
     "roles": { "admin": "Administrator", "analyst": "Analyst" },
-    "nav": { "overview": "Overview", "overviewShort": "Home", "projects": "Projects", "mentors": "Mentors", "opportunities": "Opportunities", "grid": "Grid", "audit": "Audit",
+    "nav": { "overview": "Overview", "overviewShort": "Home", "projects": "Projects", "payments": "Payments", "mentors": "Mentors", "opportunities": "Opportunities", "grid": "Grid", "audit": "Audit",
       "jobs": "Jobs",
       "analytics": "Learning",
       "analyticsShort": "Learn." },
+    "payments": {
+      "title": "Payments to check",
+      "subtitle": "Find each payment in Wave Business, then confirm or refuse. The founder sees the decision in their follow-up.",
+      "tabs": { "label": "Payment status", "pending": "To check · {count}", "done": "Handled · {count}" },
+      "empty": "No payment to check.",
+      "emptyDone": "No payment handled yet.",
+      "line": "Sprint {number} · {amount} FCFA",
+      "phone": "Wave {phone}",
+      "submitted": "Submitted on {date}",
+      "decided": "on {date}",
+      "capture": "View the screenshot",
+      "captureTitle": "Screenshot · {owner}",
+      "captureAlt": "Payment screenshot from {owner}",
+      "noCapture": "Preview unavailable ({file}).",
+      "validate": "Confirm",
+      "refuse": "Refuse",
+      "refuseTitle": "Refuse this payment",
+      "refuseHint": "The founder will see the reason and can send a new screenshot within 48 h.",
+      "reason": "Reason for refusal",
+      "reasons": { "amount": "Different amount", "unreadable": "Unreadable screenshot", "not_found": "Transaction not found" },
+      "confirmRefuse": "Refuse the payment",
+      "status": { "validated": "Confirmed", "refused": "Refused · {reason}" },
+      "validatedToast": "Payment confirmed.",
+      "refusedToast": "Payment refused. The founder has been told.",
+      "failed": "This payment has already been handled."
+    },
     "overview": {
       "title": "Learning dashboard",
       "subtitle": "The north-star metric: transformation, not revenue.",
@@ -1154,7 +1180,8 @@
       "unknowns": "What we don't know yet",
       "firstTest": "Your first test",
       "fiche": "Your project sheet",
-      "subscribe": "Subscription",
+      "start": "Take action",
+      "pay": "Payment",
       "week": "My week",
       "followUp": "Your follow-up",
       "simulator": "Simulator",
@@ -1246,25 +1273,68 @@
         "public": { "cta": "Assess your own project" }
       }
     },
-    "subscribe": {
+    "start": {
       "chip": "Action space",
-      "eyebrow": "Subscription",
+      "eyebrowFree": "First project",
+      "eyebrow": "Sprint 1",
+      "titleFree": "Your first sprint is free.",
       "title": "Take action. We move forward with you.",
       "perks": {
         "sprints": "Sprints of 7 to 14 days",
         "reminders": "Reminders on WhatsApp",
         "proofs": "Proof checked by a person"
       },
-      "period": "Subscription length",
-      "week": "Weekly",
-      "month": "Monthly",
-      "perWeek": "FCFA / week",
-      "perMonth": "FCFA / month",
-      "cancel": "Cancel anytime.",
-      "method": "Payment method",
+      "free": "0 FCFA",
+      "forSprint1": "for your sprint 1",
+      "thenFree": "Then {price} FCFA per sprint, paid with Wave when you open the next one.",
+      "perSprint": "FCFA per sprint",
+      "then": "Paid with Wave when you open a sprint, never during one.",
+      "launch": "Start sprint 1",
+      "pay": "Pay for sprint 1"
+    },
+    "pay": {
+      "chip": "Sprint {number} · {price} FCFA",
+      "eyebrow": "Wave payment",
+      "title": "Pay {price} FCFA with Wave.",
+      "scan": "Scan this QR code in Wave.",
+      "merchant": "Ideaxion · {number}",
+      "numberPlaceholder": "[MERCHANT NUMBER]",
+      "qrPlaceholder": "[MERCHANT QR]",
+      "qrAlt": "Ideaxion's Wave merchant QR code",
+      "samePhone": "On this phone, tap “Open Wave”.",
+      "openWave": "Open Wave",
+      "paid": "I've paid",
+      "proofEyebrow": "Proof of payment",
+      "proofTitle": "Attach the payment screenshot.",
+      "resendTitle": "Send the payment screenshot again.",
+      "choose": "Choose the screenshot",
       "change": "Change",
-      "others": "Also: {list}",
-      "pay": "Pay with {method}"
+      "previewAlt": "Chosen payment screenshot",
+      "phone": "Wave number that paid",
+      "phonePlaceholder": "07 00 00 00 00",
+      "opensNow": "Your sprint opens right away. Ideaxion checks within 24 h.",
+      "refused": "Refused: {reason}.",
+      "pauseRule": "Without a new screenshot within 48 h, the sprint is paused.",
+      "submit": "Submit my payment",
+      "resend": "Send the screenshot again",
+      "errors": {
+        "missing": "Attach the payment screenshot.",
+        "type": "Send a PNG, JPG or WebP image.",
+        "size": "Image too large: 5 MB at most.",
+        "phone": "Enter the Wave number that paid."
+      },
+      "reasons": {
+        "amount": "the amount does not match",
+        "unreadable": "the screenshot is unreadable",
+        "not_found": "the transaction cannot be found"
+      },
+      "thread": {
+        "sent": "Here is the screenshot of my payment.",
+        "received": "Payment received. We'll check it within 24 h; your sprint {number} is already open.",
+        "validated": "Payment for sprint {number} confirmed. Thank you!",
+        "refused": "Payment for sprint {number} refused: {reason}. Send a new screenshot within 48 h, or the sprint will be paused.",
+        "today": "Today"
+      }
     },
     "week": {
       "hello": "Hello {name}",
@@ -1279,7 +1349,10 @@
       "reminders": "My reminders",
       "profile": "My profile",
       "objection": "Objection no. {rank} from {customers}: “{quote}”",
-      "rehearse": "Rehearse for 2 minutes"
+      "rehearse": "Rehearse for 2 minutes",
+      "paymentPending": "Payment for sprint {number} being checked",
+      "paymentRefused": "Payment for sprint {number} refused: {reason}.",
+      "resend": "Send the screenshot again"
     },
     "followUp": {
       "title": "Ideaxion · your follow-up",
@@ -1287,6 +1360,7 @@
       "rehearse": "Rehearse for 2 minutes",
       "openVerdict": "Read my verdict",
       "addProof": "Add the proof",
+      "resendPayment": "Send the screenshot again",
       "note": "These messages arrive on your WhatsApp."
     },
     "sprint": {

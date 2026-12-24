@@ -39,6 +39,8 @@ export function Screen({
 
 export interface ScreenHeaderProps {
   backHref?: string;
+  /** Retour à l'étape précédente d'un même écran (composant client), à la place de `backHref`. */
+  onBack?: () => void;
   /** Libellé accessible du retour (obligatoire dès qu'il y a un retour). */
   backLabel?: string;
   /** Pastille de contexte à droite (ex. « Sprint 1 · jour 7 sur 10 »). */
@@ -51,20 +53,23 @@ export interface ScreenHeaderProps {
 
 export function ScreenHeader({
   backHref,
+  onBack,
   backLabel,
   chip,
   chipTone = "dark",
   steps,
   className,
 }: ScreenHeaderProps) {
+  const backClass =
+    "-ml-3 flex size-11 items-center justify-center rounded-full text-foreground focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/25";
   return (
     <header className={cn("flex h-14 shrink-0 items-center justify-between px-5", className)}>
-      {backHref ? (
-        <Link
-          href={backHref}
-          aria-label={backLabel}
-          className="-ml-3 flex size-11 items-center justify-center rounded-full text-foreground focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/25"
-        >
+      {onBack ? (
+        <button type="button" onClick={onBack} aria-label={backLabel} className={backClass}>
+          <ChevronLeft className="size-6" aria-hidden />
+        </button>
+      ) : backHref ? (
+        <Link href={backHref} aria-label={backLabel} className={backClass}>
           <ChevronLeft className="size-6" aria-hidden />
         </Link>
       ) : (

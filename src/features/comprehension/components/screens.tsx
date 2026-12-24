@@ -316,7 +316,7 @@ export async function FirstTest({ projectId, comprehension: c }: ComprehensionVi
         <Button asChild className="w-full">
           <Link href={routes.parcours.fiche(projectId)}>{t("understand.firstTest.share")}</Link>
         </Button>
-        <FooterLink href={routes.parcours.subscribe(projectId)}>{t("understand.firstTest.act")}</FooterLink>
+        <FooterLink href={routes.parcours.start(projectId)}>{t("understand.firstTest.act")}</FooterLink>
       </ScreenFooter>
     </Screen>
   );
@@ -353,7 +353,7 @@ export async function ShareFiche({ projectId, project, comprehension: c, ficheUr
       </ScreenBody>
       <ScreenFooter>
         <Button asChild className="w-full">
-          <Link href={routes.parcours.subscribe(projectId)}>{t("understand.fiche.cta")}</Link>
+          <Link href={routes.parcours.start(projectId)}>{t("understand.fiche.cta")}</Link>
         </Button>
       </ScreenFooter>
     </Screen>

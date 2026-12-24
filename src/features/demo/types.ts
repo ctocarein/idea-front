@@ -89,7 +89,7 @@ export interface ThreadMessage {
   text: string;
   time: string;
   /** Message d'Ideaxion qui porte un bouton. */
-  action?: "add_proof" | "open_verdict" | "rehearse";
+  action?: "add_proof" | "open_verdict" | "rehearse" | "resend_payment";
 }
 
 export interface ConfirmedVerdict {
@@ -181,6 +181,7 @@ export interface CycleStage {
 export type CellState = "ok" | "first" | "none" | "empty";
 
 export interface Snapshot {
+  /** L'espace d'action est ouvert (le sprint 1 a été lancé). */
   subscribed: boolean;
   currentSprint: SprintId | null;
   /** Sprint dont le verdict attend d'être lu. */
@@ -229,11 +230,49 @@ export interface Scenario {
     customerLabel: string;
     /** Le nom des clients, seul (« maquis »), sous un nombre. */
     customersNoun: string;
+    /** Le porteur, tel que l'équipe le voit (« M. Yao »). */
+    owner: string;
   };
-  subscription: { methods: string[]; weekPrice: string; monthPrice: string };
+  /**
+   * L'offre : un prix par sprint, payé à l'ouverture du sprint, jamais pendant.
+   * Le sprint 1 du premier projet d'un porteur est offert.
+   */
+  offer: { sprintPriceFcfa: number; firstSprintFree: boolean };
   comprehension: Comprehension;
   sprints: Record<SprintId, Sprint>;
   objections: Objection[];
   simulator: PoultrySimulator;
   moments: Record<Moment, Snapshot>;
+}
+
+// ---------------------------------------------------------------------------- paiement
+
+/**
+ * Paiement d'un sprint, par Wave et sans API pour l'instant : le porteur paie le QR
+ * marchand d'Ideaxion, joint la capture et soumet ; l'équipe valide à la main.
+ * Le sprint s'ouvre dès la soumission (`pending`) ; refusé, le porteur renvoie une
+ * capture sous 48 h, sinon le sprint se met en pause.
+ */
+export type PaymentStatus = "pending" | "validated" | "refused";
+export type RefusalReason = "amount" | "unreadable" | "not_found";
+
+export interface SprintPayment {
+  /** `<projet>_<sprint>` */
+  id: string;
+  projectId: string;
+  projectTitle: string;
+  owner: string;
+  sprintId: SprintId;
+  sprintNumber: number;
+  amountFcfa: number;
+  /** Numéro Wave qui a payé (chiffres seuls). */
+  payerPhone: string;
+  fileName: string;
+  /** La capture est consultable par l'équipe. */
+  hasCapture: boolean;
+  /** Dates ISO. */
+  submittedAt: string;
+  status: PaymentStatus;
+  reason?: RefusalReason;
+  decidedAt?: string;
 }

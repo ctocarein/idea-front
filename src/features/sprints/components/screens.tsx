@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { ArrowRight, Bell, Building2, Store } from "lucide-react";
+import { ArrowRight, Bell, Building2, CircleAlert, Clock, Store } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import { routes } from "@/shared/config/routes";
@@ -28,7 +28,7 @@ import {
   TextLink,
 } from "@/shared/ui";
 import type { ConfirmedVerdict, InfirmedVerdict, Sprint } from "@/features/demo";
-import { closeSprint, openSprint } from "../actions";
+import { closeSprint } from "../actions";
 import type { FollowUpView, SprintView, VerdictView, WeekView } from "../api";
 import { AddEvidence, EvidenceList } from "./EvidenceDialogs";
 
@@ -83,6 +83,7 @@ export async function WeekHome(view: WeekView) {
         </div>
       </header>
       <ScreenBody className="pt-[18px] pb-4">
+        {view.payment ? <PaymentNotice t={t} payment={view.payment} /> : null}
         <Panel tone="night" className="p-5">
           <Eyebrow tone="gold">{running ? t("week.focus") : t("week.verdictEyebrow")}</Eyebrow>
           <p className="mt-2 mb-4 font-display text-2xl font-extrabold leading-[1.2]">
@@ -141,6 +142,34 @@ export async function WeekHome(view: WeekView) {
   );
 }
 
+/** Le paiement du sprint en vérification, ou refusé avec la capture à renvoyer. */
+function PaymentNotice({ t, payment }: { t: T; payment: NonNullable<WeekView["payment"]> }) {
+  if (payment.status === "pending") {
+    return (
+      <p className="mb-3 flex items-center gap-2.5 rounded-xl bg-gold-tint px-3.5 py-2.5 text-[15px] font-semibold text-gold-ink">
+        <Clock className="size-4 shrink-0" aria-hidden />
+        {t("week.paymentPending", { number: payment.sprintNumber })}
+      </p>
+    );
+  }
+  return (
+    <div className="mb-3 rounded-xl bg-coral-tint px-3.5 py-3 text-coral-deep">
+      <p className="flex items-start gap-2.5 text-[15px] font-semibold">
+        <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+        {t("week.paymentRefused", {
+          number: payment.sprintNumber,
+          reason: payment.reason ? t(`pay.reasons.${payment.reason}`) : "",
+        })}
+      </p>
+      {payment.resendHref ? (
+        <TextLink href={payment.resendHref} icon={<ArrowRight aria-hidden />} className="mt-2 ml-6.5">
+          {t("week.resend")}
+        </TextLink>
+      ) : null}
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------------------- suivi
 
 /** 07 · Le fil des relances : ce qu'Ideaxion a envoyé sur WhatsApp, et la suite à donner. */
@@ -181,7 +210,11 @@ export async function FollowUp({ projectId, thread }: FollowUpView) {
               {message.href && message.action !== "rehearse" ? (
                 <Button asChild className="mt-2.5 w-full">
                   <Link href={message.href}>
-                    {message.action === "open_verdict" ? t("followUp.openVerdict") : t("followUp.addProof")}
+                    {message.action === "open_verdict"
+                      ? t("followUp.openVerdict")
+                      : message.action === "resend_payment"
+                        ? t("followUp.resendPayment")
+                        : t("followUp.addProof")}
                   </Link>
                 </Button>
               ) : null}
@@ -410,9 +443,9 @@ export async function VerdictNext({ projectId, sprint }: VerdictView) {
           <Button asChild variant="outline" className="w-full">
             <Link href={routes.parcours.customers(projectId)}>{t("verdict.myCustomers")}</Link>
           </Button>
-          <NextSprintForm projectId={projectId} sprint={sprint} then="sprint">
+          <NextSprintLink projectId={projectId} sprint={sprint} then="sprint">
             {t("verdict.openNext", { number: sprint.number + 1 })}
-          </NextSprintForm>
+          </NextSprintLink>
         </ScreenFooter>
       </Screen>
     );
@@ -461,15 +494,19 @@ export async function VerdictNext({ projectId, sprint }: VerdictView) {
         <Button asChild variant="outline" className="w-full">
           <Link href={routes.parcours.cycle(projectId)}>{t("verdict.myCycle")}</Link>
         </Button>
-        <NextSprintForm projectId={projectId} sprint={sprint} then="customers">
+        <NextSprintLink projectId={projectId} sprint={sprint} then="customers">
           {verdict.nextTestLabel}
-        </NextSprintForm>
+        </NextSprintLink>
       </ScreenFooter>
     </Screen>
   );
 }
 
-function NextSprintForm({
+/**
+ * Ouvrir le sprint suivant passe par son paiement Wave ; `then` : l'écran d'arrivée, le
+ * sprint lui-même ou « Mes clients » quand le test porte sur les clients existants.
+ */
+function NextSprintLink({
   projectId,
   sprint,
   then,
@@ -482,14 +519,9 @@ function NextSprintForm({
 }) {
   if (!sprint.next) return null;
   return (
-    <form action={openSprint} className="contents">
-      <input type="hidden" name="projectId" value={projectId} />
-      <input type="hidden" name="sprintId" value={sprint.next} />
-      <input type="hidden" name="then" value={then} />
-      <Button type="submit" className="w-full">
-        {children}
-      </Button>
-    </form>
+    <Button asChild className="w-full">
+      <Link href={routes.parcours.pay(projectId, sprint.next, then)}>{children}</Link>
+    </Button>
   );
 }
 

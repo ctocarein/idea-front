@@ -25,6 +25,7 @@ import {
   Target,
   UserCircle,
   Users,
+  Wallet,
   type LucideIcon,
 } from "lucide-react";
 
@@ -48,6 +49,7 @@ export const NAV_ICONS = {
   readiness: Target,
   opportunities: Compass,
   projects: FolderKanban,
+  payments: Wallet,
   grid: SlidersHorizontal,
   audit: ScrollText,
   jobs: Server,

@@ -33,7 +33,8 @@ export const routes = {
   shares: "/dashboard/shares",
 
   /**
-   * Parcours V2 d'un projet : Comprendre (gratuit), puis l'espace d'action (abonnement).
+   * Parcours V2 d'un projet : Comprendre (gratuit), puis l'espace d'action, un sprint
+   * payé à la fois (le sprint 1 du premier projet est offert).
    * Fiche publique partagée : `sharedFiche`.
    */
   parcours: {
@@ -43,7 +44,7 @@ export const routes = {
     unknowns: (id: string) => `${projectBase(id)}/comprendre/inconnues`,
     firstTest: (id: string) => `${projectBase(id)}/comprendre/premier-test`,
     fiche: (id: string) => `${projectBase(id)}/comprendre/fiche`,
-    subscribe: (id: string) => `${projectBase(id)}/abonnement`,
+    start: (id: string) => `${projectBase(id)}/demarrer`,
     week: (id: string) => `${projectBase(id)}/semaine`,
     followUp: (id: string) => `${projectBase(id)}/suivi`,
     simulator: (id: string) => `${projectBase(id)}/repeter`,
@@ -51,6 +52,9 @@ export const routes = {
     objectionTips: (id: string, objectionId: string) =>
       `${projectBase(id)}/repeter/objections/${objectionId}/conseils`,
     sprint: (id: string, sprintId: string) => `${projectBase(id)}/sprints/${sprintId}`,
+    /** Payer un sprint par Wave ; `then` : l'écran d'arrivée une fois le sprint ouvert. */
+    pay: (id: string, sprintId: string, then: "sprint" | "customers" = "sprint") =>
+      `${projectBase(id)}/sprints/${sprintId}/paiement${then === "customers" ? "?apres=clients" : ""}`,
     verdict: (id: string, sprintId: string) => `${projectBase(id)}/sprints/${sprintId}/verdict`,
     verdictNext: (id: string, sprintId: string) => `${projectBase(id)}/sprints/${sprintId}/verdict/suite`,
     customers: (id: string) => `${projectBase(id)}/clients`,
@@ -64,6 +68,9 @@ export const routes = {
   admin: "/admin",
   adminProjects: "/admin/projects",
   adminProject: (id: string) => `/admin/projects/${id}`,
+  adminPayments: "/admin/paiements",
+  /** Capture d'un paiement soumis (réservée à l'équipe). */
+  adminPaymentCapture: (paymentId: string) => `/api/demo/captures/${paymentId}`,
   adminOpportunities: "/admin/opportunities",
   adminScoringGrid: "/admin/scoring-grid",
   adminAuditLogs: "/admin/audit-logs",

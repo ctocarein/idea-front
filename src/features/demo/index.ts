@@ -6,10 +6,14 @@ export * from "./types";
 export {
   MOMENTS,
   isMoment,
+  isSprintId,
   scoreOf,
   sprintState,
   momentAfterClosing,
   momentAfterOpening,
   reached,
+  sprintToOpen,
+  paymentMode,
   type SprintState,
+  type PaymentMode,
 } from "./logic";
