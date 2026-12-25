@@ -97,6 +97,20 @@ export function monthEnd(start: Date, offer: MonthOffer): string {
   return new Date(start.getTime() + offer.days * 86_400_000).toISOString();
 }
 
+/**
+ * Le sprint qui suit le verdict en attente, et l'écran où il commence : le sprint, ou
+ * « Mes clients » quand le verdict est infirmé (le test suivant porte sur les clients).
+ */
+export function nextAfterVerdict(
+  snapshot: Snapshot,
+  sprints: Record<SprintId, Sprint>,
+): { sprintId: SprintId; then: "sprint" | "customers" } | null {
+  if (!snapshot.pendingVerdict) return null;
+  const sprint = sprints[snapshot.pendingVerdict];
+  if (!sprint.next) return null;
+  return { sprintId: sprint.next, then: sprint.verdict?.outcome === "infirmed" ? "customers" : "sprint" };
+}
+
 export type PaymentMode = "open" | "resend" | "included";
 
 /**

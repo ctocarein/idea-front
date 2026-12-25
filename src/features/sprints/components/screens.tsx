@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { ArrowRight, Bell, Building2, CircleAlert, Clock, Store } from "lucide-react";
+import { ArrowRight, Bell, BellRing, Building2, CircleAlert, Clock, Phone, Store } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import { routes } from "@/shared/config/routes";
@@ -28,8 +28,8 @@ import {
   TextLink,
 } from "@/shared/ui";
 import type { ConfirmedVerdict, InfirmedVerdict, Sprint } from "@/features/demo";
-import { closeSprint } from "../actions";
-import type { FollowUpView, SprintView, VerdictView, WeekView } from "../api";
+import { closeSprint, pauseSpace, readVerdict, resumeSpace } from "../actions";
+import type { FollowUpView, NextSprint, PausedView, SprintView, VerdictView, WeekView } from "../api";
 import { AddEvidence, EvidenceList } from "./EvidenceDialogs";
 
 type T = Awaited<ReturnType<typeof getTranslations>>;
@@ -84,23 +84,29 @@ export async function WeekHome(view: WeekView) {
       </header>
       <ScreenBody className="pt-[18px] pb-4">
         {view.payment ? <PaymentNotice t={t} payment={view.payment} /> : null}
-        <Panel tone="night" className="p-5">
-          <Eyebrow tone="gold">{running ? t("week.focus") : t("week.verdictEyebrow")}</Eyebrow>
-          <p className="mt-2 mb-4 font-display text-2xl font-extrabold leading-[1.2]">
-            {running ? sprint.weeklyFocus : t("week.verdictReady")}
-          </p>
-          <Button asChild className="w-full">
-            <Link
-              href={
-                running
-                  ? routes.parcours.sprint(projectId, sprint.id)
-                  : routes.parcours.verdict(projectId, sprint.id)
-              }
-            >
-              {running ? t("week.openSprint") : t("week.openVerdict")}
-            </Link>
-          </Button>
-        </Panel>
+        {view.between?.kind === "next" ? (
+          <NextHypothesis t={t} projectId={projectId} next={view.between.next} />
+        ) : view.between?.kind === "paused" ? (
+          <Paused t={t} projectId={projectId} paused={view.between.paused} />
+        ) : (
+          <Panel tone="night" className="p-5">
+            <Eyebrow tone="gold">{running ? t("week.focus") : t("week.verdictEyebrow")}</Eyebrow>
+            <p className="mt-2 mb-4 font-display text-2xl font-extrabold leading-[1.2]">
+              {running ? sprint.weeklyFocus : t("week.verdictReady")}
+            </p>
+            <Button asChild className="w-full">
+              <Link
+                href={
+                  running
+                    ? routes.parcours.sprint(projectId, sprint.id)
+                    : routes.parcours.verdict(projectId, sprint.id)
+                }
+              >
+                {running ? t("week.openSprint") : t("week.openVerdict")}
+              </Link>
+            </Button>
+          </Panel>
+        )}
         {running ? (
           <div className="mt-3 flex gap-2">
             <MeterTile value={progress.main} target={sprint.main.target} label={sprint.main.label} />
@@ -139,6 +145,70 @@ export async function WeekHome(view: WeekView) {
         ) : null}
       </ScreenBody>
     </Screen>
+  );
+}
+
+/**
+ * Verdict lu, sprint suivant pas encore ouvert : la prochaine hypothèse est prête, pour
+ * qu'aucune semaine ne reste vide. Sans ouverture sous 48 h, Ideaxion relance.
+ */
+function NextHypothesis({ t, projectId, next }: { t: T; projectId: string; next: NextSprint }) {
+  return (
+    <>
+      <Panel tone="night" className="p-5">
+        <Eyebrow tone="gold">{t("week.nextEyebrow")}</Eyebrow>
+        <p className="mt-2 mb-4 font-display text-2xl font-extrabold leading-[1.2]">{next.statement}</p>
+        <Button asChild className="w-full">
+          <Link href={next.href}>{t("week.openNext", { number: next.number })}</Link>
+        </Button>
+      </Panel>
+      <p className="mt-3 flex items-center gap-2 px-1 text-sm text-ink-2">
+        <BellRing className="size-4 shrink-0" aria-hidden />
+        {t("week.nextReminder")}
+      </p>
+      <form action={pauseSpace} className="mt-1 px-1">
+        <input type="hidden" name="projectId" value={projectId} />
+        <button
+          type="submit"
+          className="min-h-11 rounded-md text-sm font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/25"
+        >
+          {t("week.pause")}
+        </button>
+      </form>
+    </>
+  );
+}
+
+/** En pause : plus de relances ; preuves, certificat et « Mes clients » restent ouverts. */
+function Paused({ t, projectId, paused }: { t: T; projectId: string; paused: PausedView }) {
+  const links = [
+    { href: paused.proofsHref, label: t("week.myProofs") },
+    { href: paused.customersHref, label: t("week.myCustomers") },
+    ...(paused.certificateHref ? [{ href: paused.certificateHref, label: t("week.myCertificate") }] : []),
+  ];
+  return (
+    <Panel className="p-5">
+      <Eyebrow>{t("week.pausedEyebrow")}</Eyebrow>
+      <p className="mt-2 font-display text-2xl font-extrabold leading-[1.2]">{t("week.pausedTitle")}</p>
+      <p className="mt-2 text-[15px] text-ink-2">
+        {paused.certificateHref ? t("week.pausedTextCertificate") : t("week.pausedText")}
+      </p>
+      <ul className="mt-3 flex flex-col gap-1">
+        {links.map((link) => (
+          <li key={link.href} className="flex">
+            <TextLink href={link.href} icon={<ArrowRight aria-hidden />} className="min-h-11">
+              {link.label}
+            </TextLink>
+          </li>
+        ))}
+      </ul>
+      <form action={resumeSpace} className="mt-3">
+        <input type="hidden" name="projectId" value={projectId} />
+        <Button type="submit" className="w-full">
+          {t("week.resume")}
+        </Button>
+      </form>
+    </Panel>
   );
 }
 
@@ -340,11 +410,14 @@ export async function Verdict({ projectId, sprint }: VerdictView) {
         )}
       </ScreenBody>
       <ScreenFooter>
-        <Button asChild className="w-full">
-          <Link href={routes.parcours.verdictNext(projectId, sprint.id)}>
+        {/* Lire la suite marque le verdict comme lu : la semaine montre alors la prochaine hypothèse. */}
+        <form action={readVerdict}>
+          <input type="hidden" name="projectId" value={projectId} />
+          <input type="hidden" name="sprintId" value={sprint.id} />
+          <Button type="submit" className="w-full">
             {verdict.outcome === "confirmed" ? t("verdict.whatChanges") : t("verdict.seeOptions")}
-          </Link>
-        </Button>
+          </Button>
+        </form>
       </ScreenFooter>
     </Screen>
   );
@@ -402,6 +475,11 @@ function InfirmedBody({ t, verdict, sprint }: { t: T; verdict: InfirmedVerdict; 
         </div>
         <span className="text-[15px] text-teal-deep">{verdict.lossNote}</span>
       </Panel>
+      {/* Après chaque verdict infirmé, un humain appelle le porteur. */}
+      <p className="mt-3.5 flex items-start gap-2.5 text-[15px] font-semibold">
+        <Phone className="mt-0.5 size-4 shrink-0 text-coral-ink" aria-hidden />
+        {t("verdict.coachCall")}
+      </p>
     </>
   );
 }

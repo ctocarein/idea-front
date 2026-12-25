@@ -18,6 +18,7 @@ import {
   recordPayment,
   saveCapture,
   setDemoMoment,
+  setPaused,
 } from "@/features/demo/api";
 import { checkCapture, normalizePhone, type CaptureError } from "./lib/proof";
 
@@ -36,6 +37,8 @@ async function enterSprint(
 ): Promise<void> {
   const next = momentAfterOpening(sprintId);
   if (next && !reached(moment, next)) await setDemoMoment(next);
+  // Ouvrir un sprint met fin à une pause.
+  await setPaused(false);
   redirect({
     href: then === "customers" ? routes.parcours.customers(projectId) : routes.parcours.sprint(projectId, sprintId),
     locale,

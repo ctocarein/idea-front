@@ -6,16 +6,19 @@ import { getSession } from "@/shared/auth/server";
 import { routes } from "@/shared/config/routes";
 import {
   isSprintId,
+  nextAfterVerdict,
   sprintState,
   type Objection,
   type PaymentPlan,
   type RefusalReason,
+  type Scenario,
+  type Snapshot,
   type Sprint,
   type SprintPayment,
   type SprintState,
   type ThreadMessage,
 } from "@/features/demo";
-import { getProjectPayments, loadSubscribedProject } from "@/features/demo/api";
+import { getProjectPayments, getRetention, loadSubscribedProject } from "@/features/demo/api";
 
 /**
  * Lectures de l'espace d'action : la semaine, le suivi, les sprints et leurs verdicts.
@@ -50,6 +53,23 @@ export interface WeekView {
     reason?: RefusalReason;
     resendHref?: string;
   };
+  /**
+   * Entre deux sprints : `verdict` tant qu'il n'est pas lu ; puis `next`, la prochaine
+   * hypothèse prête à ouvrir (relance à 48 h) ; ou `paused` si le porteur a fait une pause.
+   */
+  between: null | { kind: "verdict" } | { kind: "next"; next: NextSprint } | { kind: "paused"; paused: PausedView };
+}
+
+export interface NextSprint {
+  number: number;
+  statement: string;
+  href: string;
+}
+
+export interface PausedView {
+  proofsHref: string;
+  customersHref: string;
+  certificateHref?: string;
 }
 
 /** Le paiement le plus récent qui attend encore quelque chose (vérification ou nouvelle capture). */
@@ -83,6 +103,37 @@ export async function getWeek(projectId: string): Promise<WeekView> {
     customersLabel: scenario.project.customersLabel,
     hasMessages: snapshot.thread.length > 0,
     payment: waitingPayment(projectId, await getProjectPayments(projectId)),
+    between: running ? null : await between(projectId, scenario, snapshot, sprint),
+  };
+}
+
+async function between(
+  projectId: string,
+  scenario: Scenario,
+  snapshot: Snapshot,
+  sprint: Sprint,
+): Promise<WeekView["between"]> {
+  const { read, paused } = await getRetention();
+  const next = nextAfterVerdict(snapshot, scenario.sprints);
+  if (paused) {
+    return {
+      kind: "paused",
+      paused: {
+        proofsHref: routes.parcours.sprint(projectId, sprint.id),
+        customersHref: routes.parcours.customers(projectId),
+        certificateHref: snapshot.certificate ? routes.parcours.certificate(projectId) : undefined,
+      },
+    };
+  }
+  if (!read[sprint.id] || !next) return { kind: "verdict" };
+  const upcoming = scenario.sprints[next.sprintId];
+  return {
+    kind: "next",
+    next: {
+      number: upcoming.number,
+      statement: upcoming.hypothesis.statement,
+      href: routes.parcours.pay(projectId, next.sprintId, next.then),
+    },
   };
 }
 
@@ -146,6 +197,27 @@ async function paymentMessages(
   return { head, tail };
 }
 
+/**
+ * Après un verdict infirmé, un humain appelle le porteur : le message arrive quand il a
+ * lu son verdict. Le back l'enverra et préviendra l'équipe.
+ */
+async function coachMessage(scenario: Scenario, snapshot: Snapshot): Promise<FollowUpView["thread"]> {
+  const sprintId = snapshot.pendingVerdict;
+  if (!sprintId || scenario.sprints[sprintId].verdict?.outcome !== "infirmed") return [];
+  const readAt = (await getRetention()).read[sprintId];
+  if (!readAt) return [];
+  const t = await getTranslations("Parcours");
+  const today = new Date().toISOString().slice(0, 10) === readAt.slice(0, 10);
+  return [
+    {
+      day: today ? t("pay.thread.today") : `${readAt.slice(8, 10)}/${readAt.slice(5, 7)}`,
+      mine: false,
+      text: t("followUp.coachCall"),
+      time: clock(readAt),
+    },
+  ];
+}
+
 /** Le fil des relances (elles arrivent sur WhatsApp ; l'appli en garde la trace). */
 export async function getFollowUp(projectId: string): Promise<FollowUpView> {
   const { scenario, snapshot } = await loadSubscribedProject(projectId);
@@ -166,6 +238,7 @@ export async function getFollowUp(projectId: string): Promise<FollowUpView> {
     thread: [
       ...head,
       ...snapshot.thread.map((message) => ({ ...message, href: hrefFor(message.action) })),
+      ...(await coachMessage(scenario, snapshot)),
       ...tail,
     ],
   };

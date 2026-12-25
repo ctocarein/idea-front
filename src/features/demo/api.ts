@@ -86,6 +86,52 @@ export async function getEntryHref(projectId: string): Promise<string> {
   return snapshot.subscribed ? routes.parcours.week(projectId) : routes.parcours.understood(projectId);
 }
 
+// ---------------------------------------------------------------------------- rétention
+
+/**
+ * Ce que le porteur a fait entre deux sprints : les verdicts lus (et quand), et la pause.
+ * Le back le gardera ; ici, deux cookies.
+ */
+const READ_COOKIE = "idx_demo_verdicts_lus";
+const PAUSE_COOKIE = "idx_demo_pause";
+const COOKIE_OPTIONS = { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 } as const;
+
+export interface Retention {
+  /** Verdicts lus : sprint → date ISO de lecture. */
+  read: Partial<Record<SprintId, string>>;
+  paused: boolean;
+}
+
+export async function getRetention(): Promise<Retention> {
+  const jar = await cookies();
+  const read: Retention["read"] = {};
+  try {
+    const parsed: unknown = JSON.parse(jar.get(READ_COOKIE)?.value ?? "{}");
+    if (parsed && typeof parsed === "object") {
+      for (const [sprintId, at] of Object.entries(parsed)) {
+        if (isSprintId(sprintId) && typeof at === "string") read[sprintId] = at;
+      }
+    }
+  } catch {
+    // Cookie illisible : aucun verdict lu.
+  }
+  return { read, paused: jar.get(PAUSE_COOKIE)?.value === "1" };
+}
+
+/** À n'appeler que depuis une Server Action : le porteur a lu ce verdict. */
+export async function markVerdictRead(sprintId: SprintId): Promise<void> {
+  const { read } = await getRetention();
+  if (read[sprintId]) return;
+  (await cookies()).set(READ_COOKIE, JSON.stringify({ ...read, [sprintId]: new Date().toISOString() }), COOKIE_OPTIONS);
+}
+
+/** À n'appeler que depuis une Server Action : mettre l'espace en pause, ou le reprendre. */
+export async function setPaused(paused: boolean): Promise<void> {
+  const jar = await cookies();
+  if (paused) jar.set(PAUSE_COOKIE, "1", COOKIE_OPTIONS);
+  else jar.delete(PAUSE_COOKIE);
+}
+
 // ---------------------------------------------------------------------------- paiements
 
 /**

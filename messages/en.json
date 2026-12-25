@@ -1381,6 +1381,18 @@
       "paymentRefused": "Payment for sprint {number} refused: {reason}.",
       "paymentPendingMonth": "Payment for the month being checked",
       "paymentRefusedMonth": "Payment for the month refused: {reason}.",
+      "nextEyebrow": "Next hypothesis ready",
+      "openNext": "Open sprint {number}",
+      "nextReminder": "If we don't hear from you, we'll remind you in 48 h.",
+      "pause": "Take a break",
+      "pausedEyebrow": "On pause",
+      "pausedTitle": "Your space is on pause.",
+      "pausedText": "Your proofs and “My customers” stay open. No more reminders.",
+      "pausedTextCertificate": "Your proofs, your certificate and “My customers” stay open. No more reminders.",
+      "myProofs": "My proofs",
+      "myCustomers": "My customers",
+      "myCertificate": "My certificate",
+      "resume": "Resume",
       "resend": "Send the screenshot again"
     },
     "followUp": {
@@ -1390,6 +1402,7 @@
       "openVerdict": "Read my verdict",
       "addProof": "Add the proof",
       "resendPayment": "Send the screenshot again",
+      "coachCall": "Your hypothesis was disproved: that's a loss avoided. An Ideaxion coach will call you within 24 h to choose what's next with you.",
       "note": "These messages arrive on your WhatsApp."
     },
     "sprint": {
@@ -1415,6 +1428,7 @@
       "cashed": "cashed, with receipts",
       "level": "Level {level} of 5: {name}",
       "lossAvoided": "Loss avoided",
+      "coachCall": "An Ideaxion coach will call you within 24 h to choose what's next with you.",
       "whatChanges": "What this changes",
       "seeOptions": "See your options",
       "changesEyebrow": "What this changes",

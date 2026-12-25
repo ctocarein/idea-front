@@ -8,6 +8,7 @@ import {
   momentAfterOpening,
   monthCoverage,
   monthEnd,
+  nextAfterVerdict,
   paymentMode,
   reached,
   scoreOf,
@@ -95,6 +96,14 @@ describe("histoire de démonstration (M. Yao)", () => {
     // Le mois n'ouvre pas un sprint en avance, et ne change rien au sprint 1 offert.
     expect(paymentMode({ ...base, snapshot: YAO.moments.s2, sprintId: "s3", coverage: "covered" })).toBeNull();
     expect(paymentMode({ ...base, snapshot: YAO.moments.c0, sprintId: "s1", coverage: "covered" })).toBeNull();
+  });
+
+  it("prépare le sprint qui suit le verdict, et l'écran où il commence", () => {
+    // Confirmé : le sprint suivant s'ouvre sur son écran ; infirmé : sur « Mes clients ».
+    expect(nextAfterVerdict(YAO.moments.v1, YAO.sprints)).toEqual({ sprintId: "s2", then: "sprint" });
+    expect(nextAfterVerdict(YAO.moments.v2, YAO.sprints)).toEqual({ sprintId: "s3", then: "customers" });
+    // Pas de verdict en attente : rien à préparer.
+    expect(nextAfterVerdict(YAO.moments.s2, YAO.sprints)).toBeNull();
   });
 
   it("sait ce que le mois inclut : 3 projets, 4 sprints par projet, 30 jours", () => {

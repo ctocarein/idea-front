@@ -1381,6 +1381,18 @@
       "paymentRefused": "Paiement du sprint {number} refusé : {reason}.",
       "paymentPendingMonth": "Paiement du mois en vérification",
       "paymentRefusedMonth": "Paiement du mois refusé : {reason}.",
+      "nextEyebrow": "Prochaine hypothèse prête",
+      "openNext": "Ouvrir le sprint {number}",
+      "nextReminder": "Sans nouvelle de toi, on te relance dans 48 h.",
+      "pause": "Faire une pause",
+      "pausedEyebrow": "En pause",
+      "pausedTitle": "Ton espace est en pause.",
+      "pausedText": "Tes preuves et « Mes clients » restent ouverts. On ne te relance plus.",
+      "pausedTextCertificate": "Tes preuves, ton certificat et « Mes clients » restent ouverts. On ne te relance plus.",
+      "myProofs": "Mes preuves",
+      "myCustomers": "Mes clients",
+      "myCertificate": "Mon certificat",
+      "resume": "Reprendre",
       "resend": "Renvoyer la capture"
     },
     "followUp": {
@@ -1390,6 +1402,7 @@
       "openVerdict": "Lire mon verdict",
       "addProof": "Ajouter la preuve",
       "resendPayment": "Renvoyer la capture",
+      "coachCall": "Ton hypothèse est infirmée : c'est une perte évitée. Un coach Ideaxion t'appelle sous 24 h pour choisir la suite avec toi.",
       "note": "Ces messages arrivent sur ton WhatsApp."
     },
     "sprint": {
@@ -1415,6 +1428,7 @@
       "cashed": "encaissés, reçus à l'appui",
       "level": "Niveau {level} sur 5 : {name}",
       "lossAvoided": "Perte évitée",
+      "coachCall": "Un coach Ideaxion t'appelle sous 24 h pour choisir la suite avec toi.",
       "whatChanges": "Ce que ça change",
       "seeOptions": "Voir tes options",
       "changesEyebrow": "Ce que ça change",

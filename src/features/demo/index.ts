@@ -13,6 +13,7 @@ export {
   momentAfterOpening,
   reached,
   sprintToOpen,
+  nextAfterVerdict,
   paymentMode,
   monthCoverage,
   monthEnd,
